@@ -129,6 +129,7 @@
         --text-muted:   #6b7169;
         --accent:       #8a9a7b;
         --accent-deep:  #7d8d6f;
+        --accent-text:  #5c6b4f;  /* WCAG AA sage for TEXT; --accent-deep stays for fills/borders/hover */
         --accent-soft:  #dfe4d7;
         --border:       #e4e1d8;
         --font-serif:   'Cormorant Garamond', Georgia, serif;
@@ -162,7 +163,7 @@
       }
 
       a {
-        color: var(--accent-deep);
+        color: var(--accent-text);
         text-decoration: none;
       }
 
@@ -262,7 +263,7 @@
       }
 
       .nav-links a:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       /* ---- Mobile hamburger nav ---- */
@@ -328,7 +329,7 @@
 
       .mobile-menu-links a:hover,
       .mobile-menu-links button:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       @media (max-width: 639px) {
@@ -377,8 +378,10 @@
 
       .article-cta {
         font-size: 0.9rem;
-        color: var(--accent-deep);
-        text-decoration: none;
+        color: var(--accent-text);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
         transition: color 0.15s ease;
       }
 
@@ -442,7 +445,7 @@
       .structure-table td:first-child {
         font-weight: 500;
         white-space: nowrap;
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       .structure-table tr:last-child td { border-bottom: none; }
@@ -463,8 +466,10 @@
       }
 
       .callout a {
-        color: var(--accent-deep);
-        text-decoration: none;
+        color: var(--accent-text);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
         font-weight: 500;
       }
 
@@ -509,7 +514,7 @@
       }
 
       .accordion-item summary::-webkit-details-marker { display: none; }
-      .accordion-item summary:hover { color: var(--accent-deep); }
+      .accordion-item summary:hover { color: var(--accent-text); }
 
       .accordion-item summary::after {
         content: '+';
@@ -520,7 +525,7 @@
       }
 
       .accordion-item[open] summary::after { content: '-'; }
-      .accordion-item[open] summary { color: var(--accent-deep); }
+      .accordion-item[open] summary { color: var(--accent-text); }
 
       .accordion-answer {
         padding: 0 0 1.25rem;
@@ -562,7 +567,7 @@
       }
 
       .site-footer a:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       .footer-copy {
@@ -610,13 +615,13 @@
 
       .bottom-cta-ghost {
         background: transparent;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         border: 1.5px solid var(--border);
       }
 
       .bottom-cta-ghost:hover {
         border-color: var(--accent);
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
     </style>
   </head>
@@ -755,8 +760,8 @@
 
         <div class="aside">
           Ashtanga30 has a Foundation poses mode that automatically limits the sequence to the core beginner-friendly poses. It is part of the optional upgrade.
-          <a href="/ashtanga-foundation-poses" style="color:var(--accent-deep);text-decoration:none;display:block;margin-top:0.4rem;font-size:0.85rem;">Read why Foundation poses can make a complete shorter practice &rarr;</a>
-          <a href="/poses" style="color:var(--accent-deep);text-decoration:none;display:block;margin-top:0.4rem;font-size:0.85rem;">See the Foundation poses in the Primary Series pose catalog &rarr;</a>
+          <a href="/ashtanga-foundation-poses" style="color:var(--accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;display:block;margin-top:0.4rem;font-size:0.85rem;">Read why Foundation poses can make a complete shorter practice &rarr;</a>
+          <a href="/poses" style="color:var(--accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;display:block;margin-top:0.4rem;font-size:0.85rem;">See the Foundation poses in the Primary Series pose catalog &rarr;</a>
         </div>
       </div>
     </div>

@@ -118,6 +118,7 @@
         --text-muted:   #6b7169;
         --accent:       #8a9a7b;
         --accent-deep:  #7d8d6f;
+        --accent-text:  #5c6b4f;  /* WCAG AA sage for TEXT; --accent-deep stays for fills/borders/hover */
         --accent-soft:  #dfe4d7;
         --border:       #e4e1d8;
         --font-serif:   'Cormorant Garamond', Georgia, serif;
@@ -145,7 +146,7 @@
       img { display: block; max-width: 100%; }
 
       a {
-        color: var(--accent-deep);
+        color: var(--accent-text);
         text-decoration: none;
       }
 
@@ -253,7 +254,7 @@
 
       .eyebrow {
         margin: 0 0 1rem;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         font-size: 0.85rem;
         letter-spacing: 0.11em;
         text-transform: uppercase;
@@ -306,7 +307,7 @@
 
       .btn-ghost {
         background: transparent;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         border: 1.5px solid var(--border);
       }
 
@@ -315,6 +316,13 @@
       .article-section {
         padding: 4rem 0;
         border-bottom: 1px solid var(--border);
+      }
+
+      .article-section p a,
+      .aside a {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
       }
 
       .article-section:nth-of-type(even) { background: var(--surface); }

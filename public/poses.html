@@ -189,6 +189,7 @@
         --text-muted:   #6b7169;
         --accent:       #8a9a7b;
         --accent-deep:  #7d8d6f;
+        --accent-text:  #5c6b4f;  /* WCAG AA sage for TEXT; --accent-deep stays for fills/borders/hover */
         --accent-soft:  #dfe4d7;
         --border:       #e4e1d8;
         --font-serif:   'Cormorant Garamond', Georgia, serif;
@@ -222,7 +223,7 @@
       }
 
       a {
-        color: var(--accent-deep);
+        color: var(--accent-text);
         text-decoration: none;
       }
 
@@ -327,7 +328,7 @@
       }
 
       .nav-links a:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       .nav-cta {
@@ -340,7 +341,7 @@
       }
 
       .nav-cta:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       /* ========================================
@@ -373,7 +374,7 @@
       .hero-cta {
         display: inline-block;
         font-size: 0.9rem;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         text-decoration: none;
         border-bottom: 1px solid var(--accent-soft);
         padding-bottom: 1px;
@@ -476,14 +477,14 @@
       .section-pill:focus-visible {
         background: var(--accent-soft);
         border-color: var(--accent);
-        color: var(--accent-deep);
+        color: var(--accent-text);
         outline: none;
       }
 
       .section-pill:active {
         background: var(--accent-soft);
         border-color: var(--accent);
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       /* ========================================
@@ -566,7 +567,7 @@
       }
 
       .site-footer a:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       .footer-copy {
@@ -624,7 +625,7 @@
       }
 
       .pose-summary:hover::after {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       .pose-summary-main {
@@ -717,7 +718,7 @@
         line-height: 1.6;
       }
 
-      .pose-modification strong { color: var(--accent-deep); }
+      .pose-modification strong { color: var(--accent-text); }
 
       .pose-safety {
         font-size: 0.85rem;
@@ -736,8 +737,10 @@
         display: inline-block;
         margin: 0.75rem 0 0.5rem;
         font-size: 0.82rem;
-        color: var(--accent-deep);
-        text-decoration: none;
+        color: var(--accent-text);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
         transition: color 0.15s ease;
       }
 
@@ -761,7 +764,7 @@
         font-style: italic;
       }
 
-      .pose-nav-prev:hover, .pose-nav-next:hover { color: var(--accent-deep); }
+      .pose-nav-prev:hover, .pose-nav-next:hover { color: var(--accent-text); }
       .pose-nav-next { margin-left: auto; text-align: right; }
 
       /* ---- Filter pills ---- */
@@ -801,13 +804,13 @@
 
       .filter-pill:hover {
         border-color: var(--accent);
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       .filter-pill.active {
         background: var(--accent-soft);
         border-color: var(--accent);
-        color: var(--accent-deep);
+        color: var(--accent-text);
         font-weight: 500;
       }
 
@@ -822,7 +825,7 @@
         padding: 0.3rem 0.5rem;
       }
 
-      .filter-clear:hover { color: var(--accent-deep); }
+      .filter-clear:hover { color: var(--accent-text); }
 
       /* ---- FAQ section ---- */
       .faq-section {
@@ -855,7 +858,7 @@
 
       .faq-item summary::-webkit-details-marker { display: none; }
 
-      .faq-item summary:hover { color: var(--accent-deep); }
+      .faq-item summary:hover { color: var(--accent-text); }
 
       .faq-item summary::after {
         content: '+';
@@ -866,7 +869,7 @@
       }
 
       .faq-item[open] summary::after { content: '-'; }
-      .faq-item[open] summary { color: var(--accent-deep); }
+      .faq-item[open] summary { color: var(--accent-text); }
 
       .faq-answer {
         padding: 0 0 1.25rem;
@@ -894,7 +897,7 @@
       .pose-icon {
         width: 64px;
         height: 64px;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         display: block;
       }
 
@@ -988,7 +991,7 @@
 
       .mobile-menu-links a:hover,
       .mobile-menu-links button:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       @media (max-width: 639px) {
@@ -1059,7 +1062,7 @@
         font-weight: 500;
         text-decoration: none;
         background: transparent;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         border: 1.5px solid var(--border);
         transition: border-color 0.15s ease, color 0.15s ease;
         line-height: 1.4;
@@ -1067,7 +1070,7 @@
 
       .poses-bottom-ghost:hover {
         border-color: var(--accent);
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
     </style>
   </head>
