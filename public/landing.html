@@ -135,6 +135,7 @@
         --text-muted:   #6b7169;
         --accent:       #8a9a7b;
         --accent-deep:  #7d8d6f;
+        --accent-text:  #5c6b4f;  /* WCAG AA sage for TEXT; --accent-deep stays for fills/borders/hover */
         --accent-soft:  #dfe4d7;
         --border:       #e4e1d8;
         --font-serif:   'Cormorant Garamond', Georgia, serif;
@@ -169,7 +170,7 @@
       }
 
       a {
-        color: var(--accent-deep);
+        color: var(--accent-text);
         text-decoration: none;
       }
 
@@ -412,13 +413,13 @@
 
       .btn-ghost {
         background: transparent;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         border: 1.5px solid var(--border);
       }
 
       .btn-ghost:hover {
         border-color: var(--accent);
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       .hero-ios-note {
@@ -445,7 +446,7 @@
 
       .trust-kicker {
         margin: 0 0 0.45rem;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         font-size: 0.78rem;
         font-weight: 600;
         letter-spacing: 0.08em;
@@ -461,6 +462,12 @@
       .unlock-copy {
         margin: 0;
         color: var(--text);
+      }
+
+      .unlock-copy a {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
       }
 
       .trust-copy {
@@ -486,7 +493,7 @@
         align-items: center;
         gap: 0.5rem;
         margin: 0 0 0.35rem;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         font-size: 0.82rem;
         font-weight: 600;
         letter-spacing: 0.06em;
@@ -543,7 +550,7 @@
         border: 1px solid var(--accent-soft);
         border-radius: 50%;
         background: #fffdf9;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         padding: 0.32rem;
         stroke: currentColor;
         stroke-width: 1.9;
@@ -586,8 +593,10 @@
       }
 
       .text-link {
-        color: var(--accent-deep);
-        text-decoration: none;
+        color: var(--accent-text);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
       }
 
       /* ========================================
@@ -633,7 +642,7 @@
         height: 1.8rem;
         border-radius: 50%;
         background: var(--accent-soft);
-        color: var(--accent-deep);
+        color: var(--accent-text);
         font-size: 0.8rem;
         font-weight: 600;
         line-height: 1;
@@ -658,6 +667,12 @@
         color: var(--text-muted);
         font-size: 0.95rem;
         line-height: 1.7;
+      }
+
+      .section-note a {
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 2px;
       }
 
       /* ========================================
@@ -730,7 +745,7 @@
         font-family: var(--font-sans);
         font-size: 0.9rem;
         font-weight: 600;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         margin: 0 0 0.5rem;
         letter-spacing: 0.01em;
         text-transform: uppercase;
@@ -841,7 +856,7 @@
       }
 
       summary:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       summary::after {
@@ -858,7 +873,7 @@
       }
 
       details[open] summary {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       .faq-answer {
@@ -901,7 +916,7 @@
       }
 
       .site-footer a:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       .footer-copy {
@@ -986,7 +1001,7 @@
       }
 
       .nav-links a:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       /* ========================================
@@ -1172,7 +1187,7 @@
 
       .mobile-menu-links a:hover,
       .mobile-menu-links button:hover {
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
 
       @media (max-width: 639px) {
@@ -1243,7 +1258,7 @@
         font-weight: 500;
         text-decoration: none;
         background: transparent;
-        color: var(--accent-deep);
+        color: var(--accent-text);
         border: 1.5px solid var(--border);
         transition: border-color 0.15s ease, color 0.15s ease;
         line-height: 1.4;
@@ -1251,7 +1266,7 @@
 
       .landing-bottom-ghost:hover {
         border-color: var(--accent);
-        color: var(--accent-deep);
+        color: var(--accent-text);
       }
     </style>
   </head>
@@ -1285,6 +1300,8 @@
         <li><a href="https://play.google.com/store/apps/details?id=com.ashtanga30.twa" target="_blank" rel="noopener noreferrer">Get the app</a></li>
       </ul>
     </div>
+
+    <main>
 
     <!-- =============================================
          1. HERO
@@ -1438,9 +1455,9 @@
           closes with shoulderstand and Savasana. No two practices are the same.
         </p>
         <p>
-          <a href="/poses" style="color:var(--accent-deep);text-decoration:none;font-size:0.9rem;">Browse the full Primary Series pose catalog &rarr;</a>
+          <a href="/poses" style="color:var(--accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;font-size:0.9rem;">Browse the full Primary Series pose catalog &rarr;</a>
           &nbsp;&nbsp;
-          <a href="/30-minute-ashtanga-yoga-practice" style="color:var(--accent-deep);text-decoration:none;font-size:0.9rem;">How to build a daily practice &rarr;</a>
+          <a href="/30-minute-ashtanga-yoga-practice" style="color:var(--accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;font-size:0.9rem;">How to build a daily practice &rarr;</a>
         </p>
       </div>
     </section>
@@ -1501,7 +1518,7 @@
           <p class="who-for-item">
             <strong>People building a daily yoga habit.</strong>
             A fresh practice every day, short enough to actually happen.
-            <a href="/30-minute-ashtanga-yoga-practice" style="color:var(--accent-deep);text-decoration:none;font-size:0.85rem;display:block;margin-top:0.3rem;">Read: how to build a daily practice &rarr;</a>
+            <a href="/30-minute-ashtanga-yoga-practice" style="color:var(--accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;font-size:0.85rem;display:block;margin-top:0.3rem;">Read: how to build a daily practice &rarr;</a>
           </p>
           <p class="who-for-item">
             <strong>Ashtanga beginners who need structure.</strong>
@@ -1574,7 +1591,7 @@
             <h3>Original hand-drawn pose art</h3>
             <p>
               Sanskrit-first names, drishti references, tap-to-hear pronunciation for all
-              58 poses. <a href="/poses" style="color:var(--accent-deep);text-decoration:none;">Browse the catalog &rarr;</a>
+              58 poses. <a href="/poses" style="color:var(--accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;">Browse the catalog &rarr;</a>
             </p>
           </div>
         </div>
@@ -1712,7 +1729,7 @@
               Foundation is part of the one-time upgrade. It narrows the pose pool to 18
               essential root poses (the core standing and seated postures most teachers introduce
               first) for a shorter, more accessible practice.
-              <a href="/ashtanga-foundation-poses" style="color:var(--accent-deep);text-decoration:none;display:block;margin-top:0.4rem;font-size:0.85rem;">Read the Foundation poses guide &rarr;</a>
+              <a href="/ashtanga-foundation-poses" style="color:var(--accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px;display:block;margin-top:0.4rem;font-size:0.85rem;">Read the Foundation poses guide &rarr;</a>
             </div>
           </details>
 
@@ -1752,6 +1769,8 @@
         </div>
       </div>
     </section>
+
+    </main>
 
     <!-- =============================================
          7. FOOTER
