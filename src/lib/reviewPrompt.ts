@@ -2,7 +2,7 @@
  * reviewPrompt - tiny, safe on-device module for the one-time Google Play
  * In-App Review prompt.
  *
- * After a user practises on their 5th day, the app calls the Play In-App
+ * After a user practises on their 3rd day, the app calls the Play In-App
  * Review API (android-browser-helper injects `window.requestReview` inside a
  * TWA). Outside a TWA the function is undefined; the feature-detect handles
  * that silently. The prompt fires at most once in supported environments: the
@@ -49,13 +49,13 @@ export function markReviewRequested(): void {
 }
 
 /**
- * Trigger the Google Play In-App Review prompt after the user's 5th practised
+ * Trigger the Google Play In-App Review prompt after the user's 3rd practised
  * day. Never shows again in supported environments regardless of outcome. Never
  * throws.
  *
  * Behaviour:
  *   1. If the prompt has already been triggered, returns immediately.
- *   2. If `practicedDayCount` < 5, returns immediately.
+ *   2. If `practicedDayCount` < 3, returns immediately.
  *   3. Feature-detects `window.requestReview`; silently no-ops in plain browser
  *      where the function is absent, without burning the one-time flag.
  *   4. Marks the flag (before calling the API so a throw never allows a retry),
@@ -66,7 +66,7 @@ export async function requestReviewIfEligible(
   practicedDayCount: number,
 ): Promise<void> {
   if (hasReviewBeenRequested()) return;
-  if (practicedDayCount < 5) return;
+  if (practicedDayCount < 3) return;
 
   const win = window as unknown as ReviewWindow;
   if (typeof win.requestReview !== 'function') return;

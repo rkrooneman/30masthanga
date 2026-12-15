@@ -101,24 +101,24 @@ function reset(): void {
 }
 
 // ---------------------------------------------------------------------------
-// 2. requestReviewIfEligible with count < 5 does nothing and does NOT mark.
+// 2. requestReviewIfEligible with count < 3 does nothing and does NOT mark.
 // ---------------------------------------------------------------------------
 {
   reset();
   await requestReviewIfEligible(0);
   check(
     hasReviewBeenRequested() === false,
-    'count 0: must not mark when count < 5',
+    'count 0: must not mark when count < 3',
   );
-  await requestReviewIfEligible(4);
+  await requestReviewIfEligible(2);
   check(
     hasReviewBeenRequested() === false,
-    'count 4: must not mark when count < 5',
+    'count 2: must not mark when count < 3',
   );
 }
 
 // ---------------------------------------------------------------------------
-// 3. requestReviewIfEligible with count >= 5 but no requestReview does NOT mark.
+// 3. requestReviewIfEligible with count >= 3 but no requestReview does NOT mark.
 // ---------------------------------------------------------------------------
 {
   reset();
@@ -130,7 +130,7 @@ function reset(): void {
 }
 
 // ---------------------------------------------------------------------------
-// 4. requestReviewIfEligible with count >= 5 but already marked does NOT call
+// 4. requestReviewIfEligible with count >= 3 but already marked does NOT call
 //    requestReview again.
 // ---------------------------------------------------------------------------
 {
