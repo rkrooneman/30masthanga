@@ -883,8 +883,7 @@ export const poses: Pose[] = [
     order: 430,
     breaths: 5,
     sides: 1,
-    // Traditionally repeated 3 times.
-    repeat: 3,
+    repeat: 1,
     alwaysInclude: false,
     selectable: true,
     drishti: 'Nasagrai (tip of the nose)',
@@ -902,7 +901,8 @@ export const poses: Pose[] = [
     order: 440,
     breaths: 5,
     sides: 1,
-    repeat: 1,
+    // Traditionally performed 3 times (3 cycles of 5 breaths).
+    repeat: 3,
     alwaysInclude: false,
     selectable: true,
     drishti: 'Nasagrai (tip of the nose / between the hands)',

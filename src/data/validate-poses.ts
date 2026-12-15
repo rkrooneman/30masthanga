@@ -157,13 +157,14 @@ for (const p of poses) {
 }
 
 // --- repeat: a known set of poses are repeated in traditional Ashtanga, each
-// with its own expected count. The two Sun Salutations (x3), plus Navasana
-// (Boat, x5) and Setu Bandhasana (Bridge, x3). Every other pose must be x1. ---
+// with its own expected count. The two Sun Salutations (x3), Navasana
+// (Boat, x5), and Urdhva Dhanurasana (Upward Bow / Wheel, x3).
+// Every other pose must be x1. ---
 const expectedRepeats = new Map<string, number>([
   ['surya_namaskara_a', 3],
   ['surya_namaskara_b', 3],
   ['navasana', 5],
-  ['setu_bandhasana', 3],
+  ['urdhva_dhanurasana', 3],
 ]);
 const repeatedIds = poses.filter((p) => p.repeat > 1).map((p) => p.id);
 for (const p of poses) {
