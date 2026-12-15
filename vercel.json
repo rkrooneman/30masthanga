@@ -11,5 +11,13 @@
     { "source": "/ashtanga-foundation-poses", "destination": "/foundation-poses.html" },
     { "source": "/landing", "destination": "/landing.html" },
     { "source": "/", "destination": "/landing.html" }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
   ]
 }
