@@ -8,6 +8,7 @@
  */
 
 import type { GeneratedPractice } from '../lib/generatePractice';
+import type { ThemePreference } from '../lib/useTheme';
 
 /** The screens the app can show. Default screen is 'home'. */
 export type Screen = 'home' | 'catalog' | 'overview' | 'guided';
@@ -30,6 +31,10 @@ export interface HomeScreenProps {
   onGenerate: (breathSeconds: number) => void;
   /** Open the free read-only pose catalog. */
   onOpenCatalog: () => void;
+  /** Current appearance preference (light/dark/system). Surfaced in About. */
+  theme: ThemePreference;
+  /** Update the appearance preference. Persisted by the useTheme hook. */
+  onThemeChange: (next: ThemePreference) => void;
 }
 
 /** Props for the Overview screen (a user-editable selection over the catalog). */

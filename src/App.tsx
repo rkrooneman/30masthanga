@@ -44,6 +44,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import type { Screen } from './types/navigation';
+import { useTheme } from './lib/useTheme';
 import { poses } from './data/poses';
 import { generatePractice } from './lib/generatePractice';
 import {
@@ -141,6 +142,14 @@ function initialEntitlement(): boolean {
 }
 
 function App() {
+  // Apply the user's appearance preference (light/dark/system) to <html
+  // data-theme>. The hook also handles persistence. setTheme is passed to
+  // HomeScreen so the About dialog can surface the control.
+  const [theme, setTheme] = useTheme();
+  // Keep TypeScript happy: theme is consumed via the data-theme attribute set
+  // by the hook's effect; we do not render it directly here.
+  void theme;
+
   const [screen, setScreen] = useState<Screen>('home');
   // The practice is a user-editable SELECTION over the full catalog: a Set of
   // selected pose ids. The generator seeds it (its chosen poses = initially
@@ -568,6 +577,8 @@ function App() {
             onSavasanaMinutesChange={handleSavasanaMinutesChange}
             onGenerate={handleGenerate}
             onOpenCatalog={handleOpenCatalog}
+            theme={theme}
+            onThemeChange={setTheme}
           />
         )}
 

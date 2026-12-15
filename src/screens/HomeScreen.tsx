@@ -24,6 +24,7 @@ import {
   savePoseCue,
   loadBreathCuesOn,
   saveBreathCuesOn,
+  type ThemePreference,
 } from '../lib/preferences';
 import {
   type PoseCue,
@@ -90,6 +91,8 @@ function HomeScreen({
   onSavasanaMinutesChange,
   onGenerate,
   onOpenCatalog,
+  theme,
+  onThemeChange,
 }: HomeScreenProps) {
   // Detect standalone mode (TWA or installed PWA shortcut). Initialised once at
   // mount via lazy initialiser so it never changes during the session. When true
@@ -457,6 +460,40 @@ function HomeScreen({
               <h2 id="about-heading" className="about__heading">
                 About ashtanga30
               </h2>
+
+              <div
+                className="appearance-control"
+                role="group"
+                aria-labelledby="appearance-label"
+              >
+                <span
+                  id="appearance-label"
+                  className="appearance-control__label"
+                >
+                  Appearance
+                </span>
+                <div className="appearance-control__group">
+                  {(
+                    [
+                      { value: 'light', label: 'Light' },
+                      { value: 'system', label: 'System' },
+                      { value: 'dark', label: 'Dark' },
+                    ] as { value: ThemePreference; label: string }[]
+                  ).map(({ value, label }) => (
+                    <label key={value} className="appearance-control__option">
+                      <input
+                        type="radio"
+                        name="appearance"
+                        className="appearance-control__radio"
+                        value={value}
+                        checked={theme === value}
+                        onChange={() => onThemeChange(value)}
+                      />
+                      <span className="appearance-control__seg">{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
 
               <p className="about__text">
                 ashtanga30 generates a varied ~30-minute Ashtanga Primary Series
