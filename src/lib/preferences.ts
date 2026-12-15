@@ -30,6 +30,7 @@ import {
   clampAmbientChoice,
 } from './ambient';
 
+const THEME_KEY = 'ashtanga30.theme';
 const BREATH_SECONDS_KEY = 'ashtanga30.breathSeconds';
 const SAVASANA_MINUTES_KEY = 'ashtanga30.savasanaMinutes';
 const SOUND_ENABLED_KEY = 'ashtanga30.soundEnabled';
@@ -424,6 +425,35 @@ export function saveVinyasasEnabled(enabled: boolean): void {
     window.localStorage.setItem(VINYASAS_KEY, enabled ? '1' : '0');
   } catch {
     /* storage unavailable — ignore */
+  }
+}
+
+/** The three-way appearance preference: follow OS, always light, or always dark. */
+export type ThemePreference = 'light' | 'dark' | 'system';
+
+const VALID_THEMES: ReadonlySet<string> = new Set(['light', 'dark', 'system']);
+
+/**
+ * Load the saved theme preference. Returns 'system' (follow OS) when nothing is
+ * stored or the stored value is not one of the three valid choices. Safe on
+ * storage failure — mirrors the loadBreathSeconds pattern exactly.
+ */
+export function loadThemePreference(): ThemePreference {
+  try {
+    const raw = window.localStorage.getItem(THEME_KEY);
+    if (raw !== null && VALID_THEMES.has(raw)) return raw as ThemePreference;
+    return 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+/** Persist the theme preference. Silently no-ops if storage is unavailable. */
+export function saveThemePreference(value: ThemePreference): void {
+  try {
+    window.localStorage.setItem(THEME_KEY, value);
+  } catch {
+    /* storage unavailable — ignore, preference simply won't persist */
   }
 }
 
