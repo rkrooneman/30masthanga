@@ -2006,6 +2006,66 @@ body {
   letter-spacing: 0.02em;
 }
 
+/* Wave progress indicator: an SVG sine-curve ribbon sitting immediately below
+   the header. The SVG viewBox is 1200x64 (4x the original 300x16) so the
+   bezier curves have higher internal resolution and stay smooth under the
+   horizontal stretch to full container width. preserveAspectRatio="none"
+   fills the container width at a fixed 16px CSS display height.
+   A taper mask fades both ends like a sumi-e brush stroke lifting off.
+   The fill is revealed left-to-right via stroke-dashoffset. */
+.guided-player__pose-track {
+  display: block;
+  width: 100%;
+  height: 16px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+/* Track path: the full wave in pale sage, always fully visible underneath.
+   stroke-width 12 in viewBox units renders as ~3px at the 16px CSS height
+   (vertical scale is 64/16 = 4x, so 12/4 = 3px visual). geometricPrecision
+   tells the rasteriser to prioritise curve smoothness over speed. */
+.guided-player__pose-track-path {
+  fill: none;
+  stroke: var(--color-accent-soft);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  shape-rendering: geometricPrecision;
+}
+
+/* Fill path: same wave in deep sage, revealed by stroke-dashoffset.
+   transition: stroke-dashoffset linear; duration overridden inline per-step
+   (the same BreathingCircle inline-duration pattern). */
+.guided-player__pose-fill {
+  fill: none;
+  stroke: var(--color-accent-text);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  shape-rendering: geometricPrecision;
+  transition: stroke-dashoffset linear;
+}
+
+/* Section-boundary marker: a vertical hairline in muted sage at each section
+   transition. x is set inline as fraction * 1200 in the viewBox coordinate
+   space. Spans the full 64 viewBox units height. stroke-width 4 renders as
+   1px visual (4/4 = 1). */
+.guided-player__pose-tick {
+  stroke: var(--color-accent);
+  stroke-width: 4;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guided-player__pose-fill {
+    /* Snap immediately; the JS also sets transitionDuration:'0ms' when this
+       media query matches, preventing the inline longhand from fighting this
+       CSS rule. */
+    transition: none;
+  }
+}
+
 /* Live sun-salutation / UHP flow strip: a compact horizontal row of small
    position icons that takes over the pose-icon slot in the stage, one per flow
    position, highlighting the current one. It sits centred where the single pose
@@ -2570,6 +2630,48 @@ body {
    above; this covers the unlock-sheet card itself). */
 @media (prefers-reduced-motion: reduce) {
   .unlock-sheet {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Lock-info dialog - a small, calm explainer shown when a user taps a
+   safety-locked checkbox (fixed-frame or counter-pose) in the pose map.
+   Reuses .about-backdrop for the dim overlay and entrance fade. Styled to
+   match .leave-dialog: compact, single action, no close-X (the action IS the
+   close). No new design tokens.
+   -------------------------------------------------------------------------- */
+.lock-info-dialog {
+  width: 100%;
+  max-width: 22rem;
+  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lg);
+  animation: about-rise 0.18s ease;
+}
+
+.lock-info-dialog__heading {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+}
+
+.lock-info-dialog__message {
+  margin: 0.5rem 0 0;
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+}
+
+.lock-info-dialog__actions {
+  margin-top: var(--space-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock-info-dialog {
     animation: none;
   }
 }

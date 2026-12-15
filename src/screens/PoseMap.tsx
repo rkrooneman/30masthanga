@@ -34,6 +34,7 @@
  * derived practice, so it is honest even past 30:00 (no cap, no warning).
  */
 
+import { useState } from 'react';
 import type { GeneratedPractice } from '../lib/generatePractice';
 import { poses as catalog } from '../data/poses';
 import type { Pose, PoseCategory } from '../types/pose';
@@ -46,6 +47,7 @@ import PoseGraphic from '../components/PoseGraphic';
 import { BackArrow } from '../components/icons/NavArrow';
 import { LockGlyph } from '../components/icons/LockGlyph';
 import { COUNTER_POSE_ID } from '../lib/counterPose';
+import LockInfoDialog from '../components/LockInfoDialog';
 
 /** The full catalog in canonical order — the grid renders every pose. */
 const CATALOG_IN_ORDER = catalog.slice().sort((a, b) => a.order - b.order);
@@ -191,9 +193,17 @@ function PoseMap({
   onRequestUnlock,
 }: PoseMapProps) {
   // The grand total comes from the DERIVED practice (selected poses only), so it
-  // is honest even past 30:00 — no cap, no warning.
+  // is honest even past 30:00 - no cap, no warning.
   const { totalSeconds } = practice;
   const selectedCount = practice.poses.length;
+
+  // Lock-info explainer dialog state: null = closed; holds the message to show
+  // when a user taps a safety-locked (fixed-frame or counter-pose) checkbox.
+  // The paywall lock path (onRequestUnlock) is completely separate and unchanged.
+  const [lockInfo, setLockInfo] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
 
   // Pair each catalog pose with its absolute index up-front so grouping never
   // loses the index the carousel needs to open at.
@@ -399,9 +409,16 @@ function PoseMap({
                       </button>
                       {/*
                         The checkbox is a SIBLING of the open button (not nested
-                        inside it — a button may not contain a labelled
+                        inside it - a button may not contain a labelled
                         checkbox), so opening the card and toggling selection are
                         distinct tap targets. Fixed-frame poses are locked.
+
+                        Safety-locked (isFixed / isCounterLocked): the input is
+                        `disabled` so it fires no onChange. The label carries an
+                        onClick that opens the calm lock-info explainer dialog so
+                        touch users learn WHY the pose is locked, instead of
+                        getting silence. The paywall-locked path uses onChange on
+                        an enabled input (unchanged).
                       */}
                       <label
                         className={
@@ -418,6 +435,30 @@ function PoseMap({
                               : isPaywallLocked
                                 ? 'Unlock to choose your own poses'
                                 : undefined
+                        }
+                        onClick={
+                          isFixed
+                            ? (e) => {
+                                // Prevent the browser from toggling the
+                                // disabled checkbox (some browsers attempt it),
+                                // then open the explainer.
+                                e.preventDefault();
+                                setLockInfo({
+                                  title: 'Always included',
+                                  message:
+                                    'Sun Salutations, Shoulderstand and Savasana frame every practice. They are held in tradition as the opening and closing of the series, so they are always included.',
+                                });
+                              }
+                            : isCounterLocked
+                              ? (e) => {
+                                  e.preventDefault();
+                                  setLockInfo({
+                                    title: 'Balancing counter-pose',
+                                    message:
+                                      'Paschimottanasana is the counter-pose to the backbend you selected (Bridge or Wheel). It is always included with them to balance the spine, so it cannot be removed on its own.',
+                                  });
+                                }
+                              : undefined
                         }
                       >
                         <input
@@ -496,6 +537,17 @@ function PoseMap({
           Start practice
         </button>
       </div>
+
+      {/* Lock-info explainer dialog: shown when a user taps a safety-locked
+          checkbox (fixed-frame or counter-pose). Null = closed. The paywall
+          path (onRequestUnlock) is completely separate and unchanged. */}
+      {lockInfo !== null && (
+        <LockInfoDialog
+          title={lockInfo.title}
+          message={lockInfo.message}
+          onClose={() => setLockInfo(null)}
+        />
+      )}
     </section>
   );
 }

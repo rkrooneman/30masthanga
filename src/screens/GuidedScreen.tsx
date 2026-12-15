@@ -123,6 +123,7 @@ import type { GuidedScreenProps } from '../types/navigation';
 import type { Pose } from '../types/pose';
 import type { GuidedPhase, GuidedStep } from '../lib/guidedPlan';
 import { buildGuidedPlan } from '../lib/guidedPlan';
+import { displaySection } from '../lib/timing';
 import BreathingCircle from '../components/BreathingCircle';
 import NamasteMark from '../components/NamasteMark';
 import PoseGraphic from '../components/PoseGraphic';
@@ -157,6 +158,32 @@ import { OPENING_COUNTDOWN_SECONDS, formatDuration } from '../lib/timing';
 
 /** Sentinel value marking a drishti the human still needs to confirm. */
 const UNVERIFIED = '__UNVERIFIED__';
+
+/**
+ * Duration in ms of one guided step.
+ *
+ * - BreathStep: inhaleMs + exhaleMs. For a full breath both are halfMs; for a
+ *   single-phase movement the active half is halfMs and the other is 0, so the
+ *   sum is still halfMs. This is EXACTLY how buildGuidedPlan accumulates totalMs
+ *   (addedMs += halfMs * 2 for full; addedMs += halfMs for movement), so summing
+ *   stepDurationMs over all steps yields plan.totalMs exactly.
+ * - TransitionStep: seconds * 1000, matching totalMs += seconds * 1000 in the
+ *   plan builder.
+ */
+function stepDurationMs(step: GuidedStep): number {
+  return step.kind === 'breath'
+    ? step.inhaleMs + step.exhaleMs
+    : step.seconds * 1000;
+}
+
+/**
+ * Detect user preference for reduced motion. Computed once and cached; guarded
+ * for environments where matchMedia is unavailable (SSR, old browsers).
+ */
+const prefersReducedMotion: boolean =
+  typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    : false;
 
 /**
  * How long after landing on a manually-skipped pose (prev/next) to announce its
@@ -271,6 +298,31 @@ function GuidedScreen({
   // autofocus so we can move focus deterministically on open.
   const leaveDialogRef = useRef<HTMLDivElement | null>(null);
 
+  // --- progress-bar glide refs ------------------------------------------------
+  // DOM ref for the fill SVG path element: used on pause to read the current
+  // animated stroke-dashoffset (via getComputedStyle) so we can freeze it.
+  const fillRef = useRef<SVGPathElement | null>(null);
+  // DOM ref for the SVG element (the track). Kept for consistency with the
+  // existing ref pattern; not used directly in the new pause logic.
+  const trackRef = useRef<SVGSVGElement | null>(null);
+  // Timestamp (performance.now()) when the current step's glide began. Reset on
+  // every stepIndex change (while not paused) and on resume.
+  const stepGlideStartRef = useRef<number>(0);
+  // How many ms of the current step had elapsed when we last paused. Reset to 0
+  // on every stepIndex change. Accumulated across repeated pause/resume cycles
+  // within the same step so each pause/resume is additive, not restarting.
+  const stepElapsedMsRef = useRef<number>(0);
+  // The frozen fill fraction (0..1) set at the moment of pause; used as the
+  // width while paused and as the starting point when calculating remaining time
+  // on resume. Set by reading getBoundingClientRect on pause.
+  const frozenFillFractionRef = useRef<number>(0);
+  // The stepIndex value seen on the PREVIOUS glide-effect run. Used inside the
+  // glide effect itself to detect when stepIndex has actually changed, so we can
+  // reset per-step elapsed state at the top of that same effect run - before
+  // remainingMs is computed. Initialised to -1 so the very first run (stepIndex
+  // 0) always triggers the fresh-step reset.
+  const prevStepIndexRef = useRef<number>(-1);
+
   const clearTimers = useCallback(() => {
     for (const id of timeoutsRef.current) window.clearTimeout(id);
     timeoutsRef.current = [];
@@ -307,6 +359,46 @@ function GuidedScreen({
   // pose starts at or before the current step). Works for transitions too: a
   // transition's toPose is the pose we're heading into.
   const totalPoses = poseStarts.length;
+
+  // --- progress-bar timing ---------------------------------------------------
+  // Prefix-sum: elapsedMsBeforeStep[i] = sum of stepDurationMs for steps 0..i-1.
+  // So elapsedMsBeforeStep[0] = 0 and elapsedMsBeforeStep[stepCount] = plan.totalMs.
+  // Summing stepDurationMs over all steps reconciles to plan.totalMs exactly
+  // because stepDurationMs uses the same accounting as buildGuidedPlan (see
+  // the helper comment above).
+  const elapsedMsBeforeStep = useMemo(() => {
+    const arr = new Float64Array(steps.length + 1);
+    for (let i = 0; i < steps.length; i++) {
+      arr[i + 1] = arr[i] + stepDurationMs(steps[i]);
+    }
+    return arr;
+  }, [steps]);
+
+  // Section-boundary tick positions: one fraction per section transition
+  // (i.e. where the display section of a pose differs from the previous pose).
+  // We mark only section changes (sun -> standing -> seated -> closing -> rest),
+  // not every pose boundary, because ~20 per-pose ticks on a 6px bar reads
+  // noisy. The ~4-5 section boundaries are meaningful and whisper-light.
+  // We skip the very first pose (k=0) so there is no tick at 0%, and we skip
+  // the implicit end at 100%.
+  const sectionTicks = useMemo(() => {
+    const ticks: number[] = [];
+    const totalMs = plan.totalMs;
+    if (totalMs <= 0) return ticks;
+    for (let k = 1; k < poseStarts.length; k++) {
+      const prevStep = steps[poseStarts[k - 1]];
+      const currStep = steps[poseStarts[k]];
+      if (!prevStep || !currStep) continue;
+      // Both are always 'breath' steps (poseStarts only records real breath steps).
+      const prevPose = (prevStep as { pose: Pose }).pose;
+      const currPose = (currStep as { pose: Pose }).pose;
+      if (displaySection(prevPose) !== displaySection(currPose)) {
+        const fraction = elapsedMsBeforeStep[poseStarts[k]] / totalMs;
+        ticks.push(fraction);
+      }
+    }
+    return ticks;
+  }, [steps, poseStarts, elapsedMsBeforeStep, plan.totalMs]);
 
   // Total breaths practised across the whole plan - one per 'breath' step.
   // Shown on the completion summary. Memoised over the steps, which only change
@@ -1059,6 +1151,139 @@ function GuidedScreen({
     }
   }, [onComplete]);
 
+  // --- progress-bar continuous glide + proper pause-freeze --------------------
+  //
+  // The fill is an SVG <path> with pathLength="1", stroke-dasharray="1". The
+  // animated property is stroke-dashoffset: offset = (1 - fraction) so the
+  // stroke "draws on" left-to-right as the offset decreases from 1 to 0.
+  //
+  //   - On a new step: per-step elapsed refs are reset AT THE TOP of this effect
+  //     (detected via prevStepIndexRef) before remainingMs is computed, so there
+  //     is no cross-effect ordering dependency.
+  //   - On play/resume: set strokeDashoffset to (1 - endFraction), set
+  //     transitionDuration to remainingMs so the browser glides over that time.
+  //   - On pause: read the current animated offset via getComputedStyle (which
+  //     returns the mid-transition interpolated value), derive the frozen
+  //     fraction as (1 - offset), freeze it with transitionDuration 0ms.
+  //   - prefers-reduced-motion: transitionDuration always '0ms', snaps directly.
+  //   - complete: snap to offset 0 (100% drawn).
+  //   - starting (opening countdown): snap to offset 1 (0% drawn).
+  //
+  // The fill element is mutated via its ref rather than React state to avoid
+  // extra re-renders. Only transitionDuration and strokeDashoffset are written.
+  useEffect(() => {
+    const fill = fillRef.current;
+    if (!fill) return;
+
+    const totalMs = plan.totalMs;
+
+    // --- fresh-step reset (must happen before any remainingMs read) -----------
+    // Keyed on prevStepIndexRef so this block runs only when stepIndex actually
+    // changes, not on every pause/resume re-run. Pausing does not change
+    // stepIndex so the accumulated stepElapsedMsRef is preserved correctly.
+    if (stepIndex !== prevStepIndexRef.current) {
+      prevStepIndexRef.current = stepIndex;
+      stepElapsedMsRef.current = 0;
+      frozenFillFractionRef.current =
+        totalMs > 0 ? elapsedMsBeforeStep[stepIndex] / totalMs : 0;
+    }
+
+    // --- complete: snap to fully drawn (offset 0) ----------------------------
+    if (complete) {
+      fill.style.transitionDuration = '0ms';
+      fill.style.strokeDashoffset = '0';
+      return;
+    }
+
+    // --- opening countdown: hold at fully hidden (offset 1) ------------------
+    if (starting) {
+      fill.style.transitionDuration = '0ms';
+      fill.style.strokeDashoffset = '1';
+      stepGlideStartRef.current = 0;
+      stepElapsedMsRef.current = 0;
+      frozenFillFractionRef.current = 0;
+      return;
+    }
+
+    const stepMs = totalMs > 0 ? stepDurationMs(steps[stepIndex]) : 0;
+    const startFraction =
+      totalMs > 0 ? elapsedMsBeforeStep[stepIndex] / totalMs : 0;
+    const endFraction =
+      totalMs > 0
+        ? elapsedMsBeforeStep[Math.min(stepIndex + 1, steps.length)] / totalMs
+        : 0;
+
+    // --- paused: freeze fill at current animated position --------------------
+    if (paused) {
+      // Record how far through the step we were when paused.
+      const elapsed = performance.now() - stepGlideStartRef.current;
+      stepElapsedMsRef.current += elapsed;
+
+      // Read the fill's current animated stroke-dashoffset via getComputedStyle.
+      // During a CSS transition this returns the mid-animation interpolated
+      // value, giving the exact fraction the browser has painted. Fall back to
+      // the step start fraction if getComputedStyle is unavailable or returns
+      // an unparseable value (e.g. element not yet in layout).
+      let fraction = startFraction;
+      const rawOffset = getComputedStyle(fill).strokeDashoffset;
+      const parsedOffset = parseFloat(rawOffset);
+      if (!isNaN(parsedOffset)) {
+        fraction = Math.max(0, Math.min(1, 1 - parsedOffset));
+      }
+      frozenFillFractionRef.current = fraction;
+
+      // Snap to the frozen offset instantly (no transition).
+      fill.style.transitionDuration = '0ms';
+      fill.style.strokeDashoffset = String(1 - fraction);
+      return;
+    }
+
+    // --- playing: start or resume the glide to the step end ------------------
+    // remaining = full step duration minus however much elapsed before this
+    // play run. For a fresh step stepElapsedMsRef is 0 (reset above), giving
+    // the full step duration. For a resume it retains the accumulated elapsed
+    // across pause/resume cycles within this step. Clamped 0..stepMs.
+    const remainingMs = Math.min(
+      stepMs,
+      Math.max(0, stepMs - stepElapsedMsRef.current),
+    );
+
+    // Record when this glide run starts so pause can compute elapsed.
+    stepGlideStartRef.current = performance.now();
+
+    if (prefersReducedMotion || totalMs <= 0) {
+      // Snap: no animation; jump directly to the end fraction.
+      fill.style.transitionDuration = '0ms';
+      fill.style.strokeDashoffset = String(1 - endFraction);
+    } else {
+      // Two-frame pattern: set the starting offset instantly (no transition),
+      // then in the next rAF set the end offset with the remaining duration so
+      // the CSS transition fires from the frozen/start position to the end.
+      // Setting both in the same frame risks the browser coalescing them.
+      //
+      // Frame 1: snap to frozen/start offset, no transition.
+      fill.style.transitionDuration = '0ms';
+      fill.style.strokeDashoffset = String(
+        1 - frozenFillFractionRef.current,
+      );
+      // Frame 2 (rAF): engage the transition to the end offset. Single-shot,
+      // not a loop.
+      requestAnimationFrame(() => {
+        if (!fillRef.current) return;
+        fillRef.current.style.transitionDuration = `${remainingMs}ms`;
+        fillRef.current.style.strokeDashoffset = String(1 - endFraction);
+      });
+    }
+  }, [
+    stepIndex,
+    paused,
+    complete,
+    starting,
+    steps,
+    elapsedMsBeforeStep,
+    plan.totalMs,
+  ]);
+
   // ===========================================================================
   // Render
   // ===========================================================================
@@ -1209,6 +1434,86 @@ function GuidedScreen({
           Pose {currentPoseOrdinal} of {totalPoses}
         </span>
       </header>
+
+      {/* Wave progress indicator. A gentle sine-curve ribbon drawn in SVG.
+          ViewBox 1200x64 (4x the original 300x16) gives the bezier curves
+          higher internal resolution so they stay smooth under the horizontal
+          stretch to full container width. preserveAspectRatio="none" fills
+          the container width at the fixed CSS height.
+          The track path is the full wave in pale sage; the fill path is the
+          same wave in deep sage, revealed left-to-right via stroke-dashoffset.
+          A taper mask fades both ends like a brush stroke lifting off.
+          Section hairlines are outside the mask group so they span full opacity.
+          aria-hidden: "Pose X of N" above already announces progress. */}
+      <svg
+        ref={trackRef}
+        className="guided-player__pose-track"
+        viewBox="0 0 1200 64"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          {/* Brush-taper gradient: opaque across the middle, fading to
+              transparent over the first and last ~6% of the width. Applied
+              as a luminance mask so both the pale track and the deep fill
+              appear to taper to nothing at both ends, like ink lifting off
+              a brush. gradientUnits="userSpaceOnUse" with x1/x2 in viewBox
+              coordinates so the taper fraction is consistent regardless of
+              how the SVG is scaled. */}
+          <linearGradient
+            id="wave-taper-grad"
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            y1="0"
+            x2="1200"
+            y2="0"
+          >
+            <stop offset="0%"   stopColor="white" stopOpacity="0" />
+            <stop offset="6%"   stopColor="white" stopOpacity="1" />
+            <stop offset="94%"  stopColor="white" stopOpacity="1" />
+            <stop offset="100%" stopColor="white" stopOpacity="0" />
+          </linearGradient>
+          <mask id="wave-taper">
+            <rect x="0" y="0" width="1200" height="64" fill="url(#wave-taper-grad)" />
+          </mask>
+        </defs>
+
+        {/* Wave paths wrapped in the taper mask so both track and fill fade
+            at the ends. The fill's stroke-dashoffset reveal is unaffected:
+            it draws the fill on from the left; the mask then fades the
+            leftmost ~6% and rightmost ~6%, producing a brush-stroke taper. */}
+        <g mask="url(#wave-taper)">
+          {/* Track: full wave in pale sage */}
+          <path
+            className="guided-player__pose-track-path"
+            d="M 0,32 C 108,32 192,16 300,16 C 408,16 492,32 600,32 C 708,32 792,48 900,48 C 1008,48 1092,32 1200,32"
+          />
+          {/* Fill: same wave in deep sage, revealed left-to-right via
+              stroke-dashoffset. pathLength="1" normalises the path so
+              dasharray/dashoffset values are in the range 0..1. */}
+          <path
+            ref={fillRef}
+            className="guided-player__pose-fill"
+            d="M 0,32 C 108,32 192,16 300,16 C 408,16 492,32 600,32 C 708,32 792,48 900,48 C 1008,48 1092,32 1200,32"
+            pathLength="1"
+            strokeDasharray="1"
+            strokeDashoffset="1"
+          />
+        </g>
+
+        {/* Section-boundary markers: vertical hairlines outside the taper
+            mask so they render at full opacity. x is fraction * 1200. */}
+        {sectionTicks.map((fraction) => (
+          <line
+            key={fraction}
+            className="guided-player__pose-tick"
+            x1={fraction * 1200}
+            y1={0}
+            x2={fraction * 1200}
+            y2={64}
+          />
+        ))}
+      </svg>
 
       {/* Middle: the focal stage. */}
       <div className="guided-player__stage">
