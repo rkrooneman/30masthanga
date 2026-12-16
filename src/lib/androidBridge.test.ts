@@ -3,13 +3,13 @@
  *
  * Run with:  npx tsx src/lib/androidBridge.test.ts
  *
- * No test framework, no deps. androidBridge reads/writes `window.localStorage`
- * and reads `window.location.search`, so this file installs a minimal in-memory
- * localStorage shim and a swappable `window` (assigned to both globalThis and
- * globalThis.window) BEFORE importing the module. A separate throwing shim
- * verifies graceful degradation on storage failure. Prints which assertion
- * failed and exits non-zero on any failure; on success prints
- * "ALL ANDROID BRIDGE TESTS PASSED" and the assertion count.
+ * No test framework, no deps. androidBridge reads/writes `window.localStorage`,
+ * reads `window.location.search`, and sets `window.location.href`, so this
+ * file installs a minimal in-memory localStorage shim and a swappable `window`
+ * (assigned to both globalThis and globalThis.window) BEFORE importing the
+ * module. A separate throwing shim verifies graceful degradation on storage
+ * failure. Prints which assertion failed and exits non-zero on any failure; on
+ * success prints "ALL ANDROID BRIDGE TESTS PASSED" and the assertion count.
  */
 
 // --- minimal in-memory localStorage shim (installed BEFORE importing) ---------
@@ -52,19 +52,18 @@ class ThrowingStorage {
 const memory = new MemoryStorage();
 
 // androidBridge reads `window.localStorage`, `window.location.search`, and
-// `window.openReminderSettings`, so expose all on a global `window`. The
-// `window` object is MUTATED in place below so the already-imported module
-// keeps reading the live references.
+// sets `window.location.href`. Expose all on a global `window`. The `window`
+// object is MUTATED in place below so the already-imported module keeps reading
+// the live references.
 const g = globalThis as unknown as {
   localStorage: MemoryStorage | ThrowingStorage;
   window: {
     localStorage: MemoryStorage | ThrowingStorage;
-    location: { search: string };
-    openReminderSettings?: () => void;
+    location: { search: string; href: string };
   };
 };
 g.localStorage = memory;
-g.window = { localStorage: memory, location: { search: '' } };
+g.window = { localStorage: memory, location: { search: '', href: '' } };
 
 const { isAndroidContext, markAndroidContext, openReminderSettings } =
   await import('./androidBridge');
@@ -80,10 +79,10 @@ function check(condition: boolean, message: string): void {
   }
 }
 
-/** Reset to a clean in-memory store, no query param, no bridge function. */
+/** Reset to a clean in-memory store, no query param, blank href. */
 function reset(): void {
   memory.clear();
-  g.window = { localStorage: memory, location: { search: '' } };
+  g.window = { localStorage: memory, location: { search: '', href: '' } };
 }
 
 // ---------------------------------------------------------------------------
@@ -121,7 +120,7 @@ function reset(): void {
 // ---------------------------------------------------------------------------
 {
   reset();
-  g.window.location = { search: '?android=1' };
+  g.window.location = { search: '?android=1', href: '' };
   check(
     isAndroidContext() === true,
     'query param: isAndroidContext must return true when ?android=1 is present',
@@ -137,12 +136,12 @@ function reset(): void {
 // ---------------------------------------------------------------------------
 {
   reset();
-  g.window.location = { search: '?android=0' };
+  g.window.location = { search: '?android=0', href: '' };
   check(
     isAndroidContext() === false,
     'query param 0: ?android=0 must not trigger Android context',
   );
-  g.window.location = { search: '?android=true' };
+  g.window.location = { search: '?android=true', href: '' };
   check(
     isAndroidContext() === false,
     'query param true: ?android=true must not trigger Android context',
@@ -157,7 +156,7 @@ function reset(): void {
   // Simulate a first TWA launch that wrote the flag.
   memory.setItem('ashtanga30.androidContext', '1');
   // Simulate a subsequent launch with no query param.
-  g.window.location = { search: '' };
+  g.window.location = { search: '', href: '' };
   check(
     isAndroidContext() === true,
     'persisted flag: isAndroidContext must return true when flag is stored (no query param)',
@@ -165,8 +164,7 @@ function reset(): void {
 }
 
 // ---------------------------------------------------------------------------
-// 6. openReminderSettings: does nothing when window.openReminderSettings is
-//    absent (plain browser / no bridge injected).
+// 6. openReminderSettings: does not throw in a plain browser context.
 // ---------------------------------------------------------------------------
 {
   reset();
@@ -178,34 +176,40 @@ function reset(): void {
   }
   check(
     threw === false,
-    'no bridge: openReminderSettings must not throw when function is absent',
+    'plain browser: openReminderSettings must not throw',
   );
 }
 
 // ---------------------------------------------------------------------------
-// 7. openReminderSettings: calls window.openReminderSettings() when present.
+// 7. openReminderSettings: sets window.location.href to the deep-link URI.
 // ---------------------------------------------------------------------------
 {
   reset();
-  let callCount = 0;
-  g.window.openReminderSettings = () => {
-    callCount++;
-  };
   openReminderSettings();
   check(
-    callCount === 1,
-    'bridge present: openReminderSettings must call window.openReminderSettings once',
+    g.window.location.href === 'ashtanga30-action://open-reminder-settings',
+    'deep link: openReminderSettings must set window.location.href to the action URI',
   );
 }
 
 // ---------------------------------------------------------------------------
-// 8. openReminderSettings: does not propagate when the bridge function throws.
+// 8. openReminderSettings: does not propagate when location assignment throws.
 // ---------------------------------------------------------------------------
 {
   reset();
-  g.window.openReminderSettings = () => {
-    throw new Error('bridge error');
-  };
+  // Replace location with a getter/setter where the href setter throws,
+  // simulating a sandboxed environment that blocks navigation.
+  const hrefStore = '';
+  Object.defineProperty(g.window, 'location', {
+    configurable: true,
+    get() {
+      return {
+        get search() { return ''; },
+        get href() { return hrefStore; },
+        set href(_v: string) { throw new Error('navigation blocked'); },
+      };
+    },
+  });
   let threw = false;
   try {
     openReminderSettings();
@@ -214,8 +218,14 @@ function reset(): void {
   }
   check(
     threw === false,
-    'throwing bridge: openReminderSettings must not throw when bridge throws',
+    'blocked navigation: openReminderSettings must not throw when href assignment throws',
   );
+  // Restore a normal location for subsequent tests.
+  Object.defineProperty(g.window, 'location', {
+    configurable: true,
+    writable: true,
+    value: { search: '', href: '' },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -225,7 +235,7 @@ function reset(): void {
 {
   reset();
   g.window.localStorage = new ThrowingStorage();
-  g.window.location = { search: '' };
+  g.window.location = { search: '', href: '' };
   check(
     isAndroidContext() === false,
     'throwing storage: isAndroidContext must return false when storage throws and no query param',
@@ -259,7 +269,7 @@ function reset(): void {
 {
   reset();
   g.window.localStorage = new ThrowingStorage();
-  g.window.location = { search: '?android=1' };
+  g.window.location = { search: '?android=1', href: '' };
   let threw = false;
   let result = false;
   try {

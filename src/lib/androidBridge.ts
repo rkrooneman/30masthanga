@@ -17,16 +17,16 @@
  * guard, so it works identically in production TWA installs.
  *
  * === Reminder settings bridge ===
- * `openReminderSettings()` calls `window.openReminderSettings()`, a function
- * injected by the native wrapper (android-browser-helper / JavascriptInterface)
- * when running inside the TWA. Outside a TWA that function is undefined; the
- * feature-detect handles that silently. Never throws.
+ * `openReminderSettings()` navigates to the custom deep-link URI
+ * `ashtanga30-action://open-reminder-settings`. The native TWA wrapper
+ * intercepts this navigation and opens the native reminder settings screen.
+ * In a plain browser or PWA the URI goes nowhere, which is harmless. Never
+ * throws.
  *
  * === Pattern ===
  * Mirrors reviewPrompt.ts exactly: a named storage-key constant, every
  * localStorage access wrapped in try/catch, and graceful defaults on any
- * failure. The callable-bridge shape matches the `window.requestReview` pattern
- * already established in reviewPrompt.ts.
+ * failure.
  */
 
 const ANDROID_CONTEXT_KEY = 'ashtanga30.androidContext';
@@ -34,19 +34,8 @@ const ANDROID_CONTEXT_KEY = 'ashtanga30.androidContext';
 /** Query-param name the native TWA wrapper appends to the launch URL. */
 const ANDROID_QUERY_PARAM = 'android';
 
-/**
- * The shape of `window` inside a TWA where the native wrapper has injected the
- * reminder-settings bridge via a JavascriptInterface or android-browser-helper
- * postMessage hook.
- */
-interface AndroidBridgeWindow {
-  openReminderSettings?: () => void;
-}
-
-/** Narrow `window` to the Android bridge shape without using `any`. */
-function androidBridgeWindow(): AndroidBridgeWindow {
-  return window as unknown as AndroidBridgeWindow;
-}
+/** Deep-link URI the native TWA wrapper intercepts to open reminder settings. */
+const REMINDER_DEEP_LINK = 'ashtanga30-action://open-reminder-settings';
 
 /**
  * Persist the Android-context flag. Called once on first load when the
@@ -96,21 +85,19 @@ export function isAndroidContext(): boolean {
 /**
  * Open the native Android reminder settings screen.
  *
- * Calls `window.openReminderSettings()`, which the native TWA wrapper injects
- * via a JavascriptInterface. Outside the TWA this function is undefined; the
- * feature-detect handles that silently. Never throws.
+ * Navigates to `ashtanga30-action://open-reminder-settings`, a custom
+ * deep-link URI that the native TWA wrapper intercepts to launch the reminder
+ * settings activity. In a plain browser or PWA the URI goes nowhere, which is
+ * harmless. Never throws.
  *
  * The web app does NOT implement notifications, scheduling, or permission
  * prompts. All reminder logic lives in the native wrapper; this is only the
- * entry-point call.
+ * entry-point navigation.
  */
 export function openReminderSettings(): void {
   try {
-    const win = androidBridgeWindow();
-    if (typeof win.openReminderSettings === 'function') {
-      win.openReminderSettings();
-    }
+    window.location.href = REMINDER_DEEP_LINK;
   } catch {
-    /* native bridge unavailable - ignore */
+    /* navigation unavailable - ignore */
   }
 }
