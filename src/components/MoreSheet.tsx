@@ -42,6 +42,7 @@ import {
   indexToAmbient,
 } from '../lib/ambient';
 import { soundSummaryText } from '../lib/soundSummary';
+import { isAndroidContext, openReminderSettings } from '../lib/androidBridge';
 
 /** Which top-level section is showing in the sheet. */
 type MoreSection = 'menu' | 'sound' | 'about';
@@ -67,11 +68,6 @@ interface MoreSheetProps {
   onThemeChange: (next: ThemePreference) => void;
 }
 
-/** Detect standalone mode (TWA or installed PWA shortcut). */
-function isStandaloneMode(): boolean {
-  return window.matchMedia('(display-mode: standalone)').matches;
-}
-
 /**
  * Human-readable name for each pose cue. Mirrors POSE_CUE_ORDER in guidance.ts.
  */
@@ -93,8 +89,8 @@ function MoreSheet({
   // Which sub-view is currently showing inside the sheet.
   const [view, setView] = useState<MoreSection>(initialSection);
 
-  // Detect standalone once (never changes during session).
-  const [isStandalone] = useState<boolean>(isStandaloneMode);
+  // Detect Android TWA context once (never changes during session).
+  const [isAndroid] = useState<boolean>(isAndroidContext);
 
   // Sound state: managed here, the single source of truth for sound controls.
   const [poseCue, setPoseCue] = useState<PoseCue>(loadPoseCue);
@@ -231,19 +227,41 @@ function MoreSheet({
                     </button>
                   </li>
                   <li>
-                    <div
-                      className="more-sheet__row more-sheet__row--disabled"
-                      aria-disabled="true"
-                    >
-                      <span className="more-sheet__row-label">
-                        Practice reminder
-                      </span>
-                      {!isStandalone && (
+                    {isAndroid ? (
+                      <button
+                        type="button"
+                        className="more-sheet__row"
+                        onClick={openReminderSettings}
+                      >
+                        <span className="more-sheet__row-label">
+                          Practice reminder
+                        </span>
+                        <svg
+                          className="more-sheet__row-chevron"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.6}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <polyline points="9 18 15 12 9 6" />
+                        </svg>
+                      </button>
+                    ) : (
+                      <div
+                        className="more-sheet__row more-sheet__row--disabled"
+                        aria-disabled="true"
+                      >
+                        <span className="more-sheet__row-label">
+                          Practice reminder
+                        </span>
                         <span className="more-sheet__row-note">
                           Available in the Android app
                         </span>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </li>
                 </ul>
               </section>
