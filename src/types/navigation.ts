@@ -10,7 +10,7 @@
 import type { GeneratedPractice } from '../lib/generatePractice';
 
 /** The screens the app can show. Default screen is 'home'. */
-export type Screen = 'home' | 'catalog' | 'overview' | 'guided';
+export type Screen = 'home' | 'catalog' | 'overview' | 'guided' | 'mantras';
 
 /** Props for the Home screen (breath-pace picker + generate). */
 export interface HomeScreenProps {

@@ -92,6 +92,11 @@ const OverviewScreen = lazy(() => import('./screens/OverviewScreen'));
 // secondary action and does not need to load up front.
 const CatalogScreen = lazy(() => import('./screens/CatalogScreen'));
 
+// MantrasScreen is reference content only (no pose icons, no audio) but is still
+// lazy-loaded for consistency with the other secondary screens and to keep the
+// Home bundle lean.
+const MantrasScreen = lazy(() => import('./screens/MantrasScreen'));
+
 // GuidedScreen is heavy (buildGuidedPlan, BreathingCircle, PoseGraphic + its 58
 // pose-icon SVGs, voice/chime, etc.) and is only needed once a practice starts
 // (screen === 'guided', or the DEV-only `?complete` hatch). Lazy-loading it lets
@@ -410,6 +415,11 @@ function App() {
     setScreen('catalog');
   };
 
+  const handleOpenMantras = () => {
+    window.history.pushState({ screen: 'mantras' }, '');
+    setScreen('mantras');
+  };
+
   // "New sequence": wipe the current selection and generate a fresh <=30-min set
   // at the same breath pace (re-seeding the selected set), turning Full series
   // off. Manual customisation is discarded - this is a clean regenerate.
@@ -619,6 +629,20 @@ function App() {
           </Suspense>
         )}
 
+        {screen === 'mantras' && (
+          <Suspense
+            fallback={
+              <section
+                className="screen overview mantras-screen"
+                aria-busy="true"
+                aria-label="Loading mantras"
+              />
+            }
+          >
+            <MantrasScreen onBack={handleBackHome} />
+          </Suspense>
+        )}
+
         {screen === 'overview' && practice && selectedIds && (
           // OverviewScreen is lazy-loaded (its own chunk, carrying the pose-icon
           // layer); the Suspense fallback is a quiet, empty overview screen
@@ -698,6 +722,7 @@ function App() {
         section={moreSection}
         onClose={() => setMoreOpen(false)}
         onOpenCatalog={handleOpenCatalog}
+        onOpenMantras={handleOpenMantras}
         theme={theme}
         onThemeChange={setTheme}
       />
