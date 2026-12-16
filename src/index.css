@@ -920,12 +920,11 @@ body {
   padding-left: 0;
 }
 
-/* Back button: left-align the arrow within its tap-target so the glyph sits
-   flush with the header's left edge rather than visually centred inside the
-   wide 44px circle. The hit area stays full-size for accessibility. */
+/* Back button: shift the circle slightly left so it sits optically flush with
+   the header padding. The glyph stays centred inside the circle (inheriting
+   justify-content: center from .button--icon). Hit area stays full-size. */
 .more-sheet__back {
-  justify-content: flex-start;
-  margin-left: -0.375rem; /* optical pull so the arrow aligns with header padding */
+  margin-left: -0.375rem; /* optical pull so the circle edge aligns with header padding */
 }
 
 /* Back arrow icon inside the back button. */
