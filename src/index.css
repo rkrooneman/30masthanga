@@ -2190,6 +2190,12 @@ body {
   letter-spacing: 0.02em;
 }
 
+/* Section label within the progress span ("Seated", "Standing", etc.).
+   Inherits the progress font; slightly softer so the pose count stays primary. */
+.guided-player__section {
+  opacity: 0.75;
+}
+
 /* Wave progress indicator: an SVG sine-curve ribbon sitting immediately below
    the header. The SVG viewBox is 1200x64 (4x the original 300x16) so the
    bezier curves have higher internal resolution and stay smooth under the
