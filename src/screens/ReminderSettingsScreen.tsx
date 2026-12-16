@@ -29,7 +29,7 @@
  * days=1,2,3,4,5,6 means Monday through Saturday).
  */
 
-import { useState } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { BackArrow } from '../components/icons/NavArrow';
 import {
   loadReminderSettings,
@@ -38,6 +38,9 @@ import {
   REMINDER_DEFAULT_TIME,
   REMINDER_DEFAULT_DAYS,
 } from '../lib/androidBridge';
+
+/** How long the confirmation message stays visible (ms). */
+const CONFIRMATION_DURATION_MS = 3000;
 
 /** Day descriptor: number (1=Mon ... 7=Sun) and short label. */
 interface DayOption {
@@ -94,6 +97,37 @@ function ReminderSettingsScreen({ onBack }: ReminderSettingsScreenProps) {
     return new Set(days);
   });
 
+  /**
+   * Confirmation message shown after save. Empty string means hidden.
+   * Rendered into a reserved space below the save button so the layout
+   * does not shift when it appears or disappears.
+   */
+  const [confirmation, setConfirmation] = useState<string>('');
+  const confirmationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /** Show a confirmation message and auto-clear it after a short delay. */
+  const showConfirmation = useCallback((message: string) => {
+    // Cancel any in-flight auto-clear so rapid taps restart the timer.
+    if (confirmationTimerRef.current !== null) {
+      clearTimeout(confirmationTimerRef.current);
+    }
+    setConfirmation(message);
+    confirmationTimerRef.current = setTimeout(() => {
+      setConfirmation('');
+      confirmationTimerRef.current = null;
+    }, CONFIRMATION_DURATION_MS);
+  }, []);
+
+  // Clear any pending auto-clear timer when the component unmounts so the
+  // callback never tries to call setConfirmation on an unmounted component.
+  useEffect(() => {
+    return () => {
+      if (confirmationTimerRef.current !== null) {
+        clearTimeout(confirmationTimerRef.current);
+      }
+    };
+  }, []);
+
   const toggleDay = (day: number) => {
     setSelectedDays((prev) => {
       const next = new Set(prev);
@@ -111,8 +145,10 @@ function ReminderSettingsScreen({ onBack }: ReminderSettingsScreenProps) {
       // Sort days in ascending order before passing to the bridge.
       const sortedDays = [...selectedDays].sort((a, b) => a - b);
       activateReminder(time, sortedDays);
+      showConfirmation('Reminder saved.');
     } else {
       deactivateReminder();
+      showConfirmation('Reminder turned off.');
     }
   };
 
@@ -222,6 +258,20 @@ function ReminderSettingsScreen({ onBack }: ReminderSettingsScreenProps) {
             ? `Save${sortedSelectedDays.length > 0 ? '' : ''}`
             : 'Turn off reminder'}
         </button>
+
+        {/*
+          Confirmation feedback region. Space is always reserved (min-height)
+          to avoid layout jitter when the message appears or disappears.
+          aria-live="polite" with aria-atomic="true" announces the message to
+          screen readers without interrupting ongoing speech.
+        */}
+        <p
+          className="reminder-screen__confirmation"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {confirmation}
+        </p>
       </div>
     </section>
   );
