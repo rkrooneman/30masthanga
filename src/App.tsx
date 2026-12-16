@@ -73,7 +73,10 @@ import { loadEntitlement, saveEntitlement } from './lib/entitlement';
 import { isBillingAvailable, restoreEntitlement } from './lib/billing';
 import HomeScreen from './screens/HomeScreen';
 import MusicPanel from './components/MusicPanel';
-import MoreSheet, { type MoreSheetSection } from './components/MoreSheet';
+import MoreSheet, {
+  type MoreSheetSection,
+  type MoreSheetSource,
+} from './components/MoreSheet';
 import { loadPoseCue, loadBreathCuesOn } from './lib/preferences';
 import { getAmbient } from './lib/ambientPref';
 import { soundSummaryText } from './lib/soundSummary';
@@ -166,12 +169,21 @@ function App() {
   // by the hook's effect; we do not render it directly here.
   void theme;
 
-  // MoreSheet visibility and which section to open to.
+  // MoreSheet visibility, which section to open to, and where it was opened
+  // from. 'menu' means the user came through the More/Settings menu (Back
+  // chevron is shown when in a sub-view). 'overview' means the sheet was
+  // opened directly to Sound from the pose overview (no Back chevron, Escape
+  // closes the sheet rather than navigating to the menu).
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreSection, setMoreSection] = useState<MoreSheetSection>('menu');
+  const [moreSource, setMoreSource] = useState<MoreSheetSource>('menu');
 
-  const handleOpenMore = (section: MoreSheetSection = 'menu') => {
+  const handleOpenMore = (
+    section: MoreSheetSection = 'menu',
+    source: MoreSheetSource = 'menu',
+  ) => {
     setMoreSection(section);
+    setMoreSource(source);
     setMoreOpen(true);
   };
 
@@ -705,7 +717,7 @@ function App() {
               unlocked={unlocked}
               onUnlock={handleUnlock}
               billingAvailable={billingAvailable}
-              onOpenSoundSettings={() => handleOpenMore('sound')}
+              onOpenSoundSettings={() => handleOpenMore('sound', 'overview')}
               soundSummary={soundSummary}
             />
           </Suspense>
@@ -749,6 +761,7 @@ function App() {
       <MoreSheet
         open={moreOpen}
         section={moreSection}
+        source={moreSource}
         onClose={() => setMoreOpen(false)}
         onOpenCatalog={handleOpenCatalog}
         onOpenMantras={handleOpenMantras}

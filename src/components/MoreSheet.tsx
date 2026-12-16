@@ -53,10 +53,24 @@ type MoreSection = 'menu' | 'sound' | 'about';
  */
 export type MoreSheetSection = 'menu' | 'sound';
 
+/**
+ * Where the sheet was opened from. 'menu' means the user tapped More/Settings
+ * and there is a menu to go back to. 'overview' means the sheet was opened
+ * directly to Sound from the pose overview and there is no menu to return to,
+ * so the Back chevron is hidden and Escape closes the sheet instead.
+ */
+export type MoreSheetSource = 'menu' | 'overview';
+
 interface MoreSheetProps {
   open: boolean;
   /** Which section to show on open. Defaults to 'menu'. */
   section?: MoreSheetSection;
+  /**
+   * Where the sheet was opened from. Controls Back chevron visibility and
+   * Escape behaviour when viewing a sub-section directly (without a menu
+   * to return to). Defaults to 'menu'.
+   */
+  source?: MoreSheetSource;
   onClose: () => void;
   /** Open the pose catalog screen (navigates away). */
   onOpenCatalog: () => void;
@@ -85,6 +99,7 @@ const POSE_CUE_LABELS: Record<PoseCue, string> = {
 function MoreSheet({
   open,
   section: initialSection = 'menu',
+  source = 'menu',
   onClose,
   onOpenCatalog,
   onOpenMantras,
@@ -111,11 +126,15 @@ function MoreSheet({
   }, [open, initialSection]);
 
   // Close on Escape while the sheet is open.
+  // When opened directly from the overview (source === 'overview'), there is no
+  // menu layer to fall back to, so Escape always closes rather than navigating
+  // to a menu that was never shown. When opened from the More menu (source ===
+  // 'menu'), Escape steps back to the menu first, then closes on the next press.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (view !== 'menu') {
+        if (view !== 'menu' && source === 'menu') {
           setView('menu');
         } else {
           onClose();
@@ -124,7 +143,7 @@ function MoreSheet({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, view, onClose]);
+  }, [open, view, source, onClose]);
 
   const handlePoseCueChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = indexToPoseCue(Number(e.target.value));
@@ -162,9 +181,11 @@ function MoreSheet({
         aria-label={view === 'sound' ? 'Sound settings' : 'More'}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header: back arrow when in a sub-view, close button always */}
+        {/* Header: back arrow when in a sub-view that has a menu to return to;
+            hidden when the sheet was opened directly from the overview because
+            there is no menu layer behind the current view. Close is always shown. */}
         <div className="more-sheet__header">
-          {view !== 'menu' && (
+          {view !== 'menu' && source === 'menu' && (
             <button
               type="button"
               className="button--icon button--icon-ghost more-sheet__back"
