@@ -56,6 +56,7 @@ const FORWARD_OF: Readonly<Record<Screen, Screen | null>> = {
   home: 'overview',
   catalog: null,
   mantras: null,
+  reminder: null,
   overview: 'guided',
   guided: null,
 };
@@ -68,6 +69,7 @@ const BACK_OF: Readonly<Record<Screen, Screen | null>> = {
   home: null,
   catalog: 'home',
   mantras: 'home',
+  reminder: 'home',
   overview: 'home',
   guided: 'overview',
 };

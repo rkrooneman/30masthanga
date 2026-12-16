@@ -48,6 +48,14 @@ function check(condition: boolean, message: string): void {
     `back: catalog must step back to home (got ${screenBack('catalog')})`,
   );
   check(
+    screenBack('mantras') === 'home',
+    `back: mantras must step back to home (got ${screenBack('mantras')})`,
+  );
+  check(
+    screenBack('reminder') === 'home',
+    `back: reminder must step back to home (got ${screenBack('reminder')})`,
+  );
+  check(
     screenBack('overview') === 'home',
     `back: overview must step back to home (got ${screenBack('overview')})`,
   );
@@ -88,6 +96,16 @@ function check(condition: boolean, message: string): void {
   );
 
   check(
+    screenForward('mantras') === null,
+    `forward: mantras has no fixed forward target`,
+  );
+
+  check(
+    screenForward('reminder') === null,
+    `forward: reminder has no fixed forward target`,
+  );
+
+  check(
     screenForward('guided') === null,
     `forward: guided is the end of the flow (no forward target)`,
   );
@@ -114,7 +132,7 @@ function check(condition: boolean, message: string): void {
 // 4. resolveBack with NO stack falls through to the fixed screenBack flow.
 // ---------------------------------------------------------------------------
 {
-  for (const s of ['home', 'catalog', 'overview', 'guided'] as const) {
+  for (const s of ['home', 'catalog', 'mantras', 'reminder', 'overview', 'guided'] as const) {
     check(
       resolveBack(s) === screenBack(s),
       `resolveBack(no stack): must equal screenBack for ${s} ` +
