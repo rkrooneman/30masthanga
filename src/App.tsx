@@ -97,6 +97,13 @@ const CatalogScreen = lazy(() => import('./screens/CatalogScreen'));
 // Home bundle lean.
 const MantrasScreen = lazy(() => import('./screens/MantrasScreen'));
 
+// ReminderSettingsScreen is Android-only (practice reminder configuration). It
+// is lazy-loaded so it does not add to the main bundle for browser/PWA users
+// who never see it. Only reachable in Android/TWA context.
+const ReminderSettingsScreen = lazy(
+  () => import('./screens/ReminderSettingsScreen'),
+);
+
 // GuidedScreen is heavy (buildGuidedPlan, BreathingCircle, PoseGraphic + its 58
 // pose-icon SVGs, voice/chime, etc.) and is only needed once a practice starts
 // (screen === 'guided', or the DEV-only `?complete` hatch). Lazy-loading it lets
@@ -420,6 +427,11 @@ function App() {
     setScreen('mantras');
   };
 
+  const handleOpenReminder = () => {
+    window.history.pushState({ screen: 'reminder' }, '');
+    setScreen('reminder');
+  };
+
   // "New sequence": wipe the current selection and generate a fresh <=30-min set
   // at the same breath pace (re-seeding the selected set), turning Full series
   // off. Manual customisation is discarded - this is a clean regenerate.
@@ -643,6 +655,23 @@ function App() {
           </Suspense>
         )}
 
+        {screen === 'reminder' && (
+          // ReminderSettingsScreen is Android-only: only reachable via the
+          // MoreSheet in Android/TWA context. Lazy-loaded so it stays out of
+          // the main bundle for browser/PWA users.
+          <Suspense
+            fallback={
+              <section
+                className="screen overview reminder-screen"
+                aria-busy="true"
+                aria-label="Loading reminder settings"
+              />
+            }
+          >
+            <ReminderSettingsScreen onBack={handleBackHome} />
+          </Suspense>
+        )}
+
         {screen === 'overview' && practice && selectedIds && (
           // OverviewScreen is lazy-loaded (its own chunk, carrying the pose-icon
           // layer); the Suspense fallback is a quiet, empty overview screen
@@ -723,6 +752,7 @@ function App() {
         onClose={() => setMoreOpen(false)}
         onOpenCatalog={handleOpenCatalog}
         onOpenMantras={handleOpenMantras}
+        onOpenReminder={handleOpenReminder}
         theme={theme}
         onThemeChange={setTheme}
       />

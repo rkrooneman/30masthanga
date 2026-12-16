@@ -42,7 +42,7 @@ import {
   indexToAmbient,
 } from '../lib/ambient';
 import { soundSummaryText } from '../lib/soundSummary';
-import { isAndroidContext, openReminderSettings } from '../lib/androidBridge';
+import { isAndroidContext } from '../lib/androidBridge';
 
 /** Which top-level section is showing in the sheet. */
 type MoreSection = 'menu' | 'sound' | 'about';
@@ -62,6 +62,11 @@ interface MoreSheetProps {
   onOpenCatalog: () => void;
   /** Open the mantras screen (closes sheet and navigates away). */
   onOpenMantras: () => void;
+  /**
+   * Open the in-app reminder settings screen (Android context only).
+   * Closes the sheet and navigates to the reminder screen.
+   */
+  onOpenReminder: () => void;
   /** Current appearance preference (light/dark/system). */
   theme: ThemePreference;
   /** Update the appearance preference. Persisted by the useTheme hook. */
@@ -83,6 +88,7 @@ function MoreSheet({
   onClose,
   onOpenCatalog,
   onOpenMantras,
+  onOpenReminder,
   theme,
   onThemeChange,
 }: MoreSheetProps) {
@@ -231,7 +237,10 @@ function MoreSheet({
                       <button
                         type="button"
                         className="more-sheet__row"
-                        onClick={openReminderSettings}
+                        onClick={() => {
+                          onClose();
+                          onOpenReminder();
+                        }}
                       >
                         <span className="more-sheet__row-label">
                           Practice reminder

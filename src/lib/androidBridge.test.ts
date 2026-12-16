@@ -3,13 +3,14 @@
  *
  * Run with:  npx tsx src/lib/androidBridge.test.ts
  *
- * No test framework, no deps. androidBridge reads/writes `window.localStorage`,
- * reads `window.location.search`, and sets `window.location.href`, so this
- * file installs a minimal in-memory localStorage shim and a swappable `window`
- * (assigned to both globalThis and globalThis.window) BEFORE importing the
- * module. A separate throwing shim verifies graceful degradation on storage
- * failure. Prints which assertion failed and exits non-zero on any failure; on
- * success prints "ALL ANDROID BRIDGE TESTS PASSED" and the assertion count.
+ * No test framework, no deps. androidBridge reads/writes `window.localStorage`
+ * and reads `window.location.search`. Deep-link navigation is now fired via
+ * document.createElement('a') + anchor.click() (not window.location.href), so
+ * this file also installs a minimal document shim that captures the last href
+ * set on a created anchor element for assertion. A separate throwing shim
+ * verifies graceful degradation on storage failure. Prints which assertion
+ * failed and exits non-zero on any failure; on success prints
+ * "ALL ANDROID BRIDGE TESTS PASSED" and the assertion count.
  */
 
 // --- minimal in-memory localStorage shim (installed BEFORE importing) ---------
@@ -51,22 +52,59 @@ class ThrowingStorage {
 
 const memory = new MemoryStorage();
 
-// androidBridge reads `window.localStorage`, `window.location.search`, and
-// sets `window.location.href`. Expose all on a global `window`. The `window`
-// object is MUTATED in place below so the already-imported module keeps reading
-// the live references.
+// androidBridge reads `window.localStorage` and `window.location.search`.
+// Deep-link navigation uses document.createElement('a') + anchor.click(), so
+// we also install a document shim that captures the last href assigned to a
+// created anchor for assertion. The `window` object is MUTATED in place below
+// so the already-imported module keeps reading the live references.
 const g = globalThis as unknown as {
   localStorage: MemoryStorage | ThrowingStorage;
   window: {
     localStorage: MemoryStorage | ThrowingStorage;
     location: { search: string; href: string };
   };
+  document: {
+    createElement: (tag: string) => { href: string; style: { display: string }; click: () => void };
+    body: { appendChild: (el: unknown) => void; removeChild: (el: unknown) => void };
+  };
 };
 g.localStorage = memory;
 g.window = { localStorage: memory, location: { search: '', href: '' } };
 
-const { isAndroidContext, markAndroidContext, openReminderSettings } =
-  await import('./androidBridge');
+// Minimal document shim: captures the href set on the last created anchor.
+let lastAnchorHref = '';
+let documentThrows = false;
+g.document = {
+  createElement() {
+    if (documentThrows) throw new Error('document unavailable');
+    const el = {
+      href: '',
+      style: { display: '' },
+      click() {
+        lastAnchorHref = this.href;
+      },
+    };
+    return el;
+  },
+  body: {
+    appendChild() { /* no-op */ },
+    removeChild() { /* no-op */ },
+  },
+};
+
+const {
+  isAndroidContext,
+  markAndroidContext,
+  openReminderSettings,
+  buildReminderEnableUrl,
+  buildReminderDisableUrl,
+  loadReminderSettings,
+  saveReminderSettingsLocally,
+  activateReminder,
+  deactivateReminder,
+  REMINDER_DEFAULT_TIME,
+  REMINDER_DEFAULT_DAYS,
+} = await import('./androidBridge');
 
 // --- minimal assertion helper -------------------------------------------------
 let assertionCount = 0;
@@ -79,9 +117,11 @@ function check(condition: boolean, message: string): void {
   }
 }
 
-/** Reset to a clean in-memory store, no query param, blank href. */
+/** Reset to a clean in-memory store, no query param, blank anchor state. */
 function reset(): void {
   memory.clear();
+  lastAnchorHref = '';
+  documentThrows = false;
   g.window = { localStorage: memory, location: { search: '', href: '' } };
 }
 
@@ -285,6 +325,192 @@ function reset(): void {
     result === true,
     'throwing storage + query param: isAndroidContext must return true from query param even when storage throws',
   );
+}
+
+// ---------------------------------------------------------------------------
+// 11. buildReminderEnableUrl: encodes time with %3A and formats days correctly.
+// ---------------------------------------------------------------------------
+{
+  reset();
+  const url = buildReminderEnableUrl('07:00', [1, 2, 3, 4, 5, 6]);
+  check(
+    url === 'ashtanga30-action://save-reminder?enabled=1&time=07%3A00&days=1,2,3,4,5,6',
+    `buildReminderEnableUrl: expected correct URL, got: ${url}`,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 12. buildReminderEnableUrl: handles a single day and non-default time.
+// ---------------------------------------------------------------------------
+{
+  reset();
+  const url = buildReminderEnableUrl('18:30', [3]);
+  check(
+    url === 'ashtanga30-action://save-reminder?enabled=1&time=18%3A30&days=3',
+    `buildReminderEnableUrl single day: expected correct URL, got: ${url}`,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 13. buildReminderDisableUrl: returns the disable deep link.
+// ---------------------------------------------------------------------------
+{
+  reset();
+  const url = buildReminderDisableUrl();
+  check(
+    url === 'ashtanga30-action://save-reminder?enabled=0',
+    `buildReminderDisableUrl: expected correct URL, got: ${url}`,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 14. loadReminderSettings: returns defaults when nothing is stored.
+// ---------------------------------------------------------------------------
+{
+  reset();
+  const s = loadReminderSettings();
+  check(
+    s.enabled === false,
+    'loadReminderSettings default: enabled must be false',
+  );
+  check(
+    s.time === REMINDER_DEFAULT_TIME,
+    `loadReminderSettings default: time must be '${REMINDER_DEFAULT_TIME}', got '${s.time}'`,
+  );
+  check(
+    JSON.stringify(s.days) === JSON.stringify([...REMINDER_DEFAULT_DAYS]),
+    `loadReminderSettings default: days must be default Mon-Sat, got ${JSON.stringify(s.days)}`,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 15. saveReminderSettingsLocally + loadReminderSettings: round-trip.
+// ---------------------------------------------------------------------------
+{
+  reset();
+  saveReminderSettingsLocally({ enabled: true, time: '08:30', days: [1, 3, 5] });
+  const s = loadReminderSettings();
+  check(
+    s.enabled === true,
+    'reminder round-trip: enabled must be true after save',
+  );
+  check(
+    s.time === '08:30',
+    `reminder round-trip: time must be '08:30', got '${s.time}'`,
+  );
+  check(
+    JSON.stringify(s.days) === JSON.stringify([1, 3, 5]),
+    `reminder round-trip: days must be [1,3,5], got ${JSON.stringify(s.days)}`,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 16. saveReminderSettingsLocally: does not throw when storage throws.
+// ---------------------------------------------------------------------------
+{
+  reset();
+  g.window.localStorage = new ThrowingStorage();
+  let threw = false;
+  try {
+    saveReminderSettingsLocally({ enabled: true, time: '07:00', days: [1, 2] });
+  } catch {
+    threw = true;
+  }
+  check(
+    threw === false,
+    'saveReminderSettingsLocally throwing storage: must not throw',
+  );
+  g.window.localStorage = memory;
+}
+
+// ---------------------------------------------------------------------------
+// 17. loadReminderSettings: returns defaults when storage throws.
+// ---------------------------------------------------------------------------
+{
+  reset();
+  g.window.localStorage = new ThrowingStorage();
+  const s = loadReminderSettings();
+  check(
+    s.enabled === false,
+    'loadReminderSettings throwing storage: enabled must be false (default)',
+  );
+  check(
+    s.time === REMINDER_DEFAULT_TIME,
+    `loadReminderSettings throwing storage: time must be default, got '${s.time}'`,
+  );
+  g.window.localStorage = memory;
+}
+
+// ---------------------------------------------------------------------------
+// 18. activateReminder: persists settings and fires enable deep link via anchor.
+// ---------------------------------------------------------------------------
+{
+  reset();
+  activateReminder('07:00', [1, 2, 3, 4, 5, 6]);
+  check(
+    lastAnchorHref === 'ashtanga30-action://save-reminder?enabled=1&time=07%3A00&days=1,2,3,4,5,6',
+    `activateReminder: anchor href must be enable deep link, got: ${lastAnchorHref}`,
+  );
+  const s = loadReminderSettings();
+  check(
+    s.enabled === true,
+    'activateReminder: persisted enabled must be true',
+  );
+  check(
+    s.time === '07:00',
+    `activateReminder: persisted time must be '07:00', got '${s.time}'`,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 19. deactivateReminder: fires disable deep link via anchor and persists enabled=false.
+// ---------------------------------------------------------------------------
+{
+  reset();
+  // First activate so there is existing state to verify gets cleared.
+  saveReminderSettingsLocally({ enabled: true, time: '09:00', days: [2, 4] });
+  deactivateReminder();
+  check(
+    lastAnchorHref === 'ashtanga30-action://save-reminder?enabled=0',
+    `deactivateReminder: anchor href must be disable deep link, got: ${lastAnchorHref}`,
+  );
+  const s = loadReminderSettings();
+  check(
+    s.enabled === false,
+    'deactivateReminder: persisted enabled must be false',
+  );
+  // Time and days should be preserved (only enabled is flipped).
+  check(
+    s.time === '09:00',
+    `deactivateReminder: time must be preserved as '09:00', got '${s.time}'`,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 20. activateReminder: does not throw when document is unavailable.
+//     The DOM may not exist in some sandboxed environments; fireDeepLink must
+//     swallow any error from document.createElement gracefully.
+// ---------------------------------------------------------------------------
+{
+  reset();
+  documentThrows = true;
+  let threw = false;
+  try {
+    activateReminder('07:00', [1, 2, 3]);
+  } catch {
+    threw = true;
+  }
+  check(
+    threw === false,
+    'activateReminder: must not throw when document.createElement throws',
+  );
+  // Settings must still be persisted even when the DOM call fails.
+  const s = loadReminderSettings();
+  check(
+    s.enabled === true,
+    'activateReminder: settings must be persisted even when document throws',
+  );
+  documentThrows = false;
 }
 
 // --- report -------------------------------------------------------------------

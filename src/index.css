@@ -1184,6 +1184,191 @@ body {
 }
 
 /* --------------------------------------------------------------------------
+   Reminder settings screen - Android-only in-app screen for configuring local
+   practice reminder notifications. Shares the overview header/back-arrow
+   scaffold. Content uses a calm, well-spaced flex column.
+   -------------------------------------------------------------------------- */
+
+/* Main content area: flex column with breathing room between controls. */
+.reminder-screen__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--space-4);
+  overflow: visible;
+}
+
+/* On/Off toggle row: label on left, switch on right. */
+.reminder-screen__toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.reminder-screen__toggle-label {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+/* Toggle switch shell. Uses role="switch" + aria-checked; CSS reflects checked
+   state via the --on modifier class set by React. */
+.reminder-screen__switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.625rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.reminder-screen__switch--on {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.reminder-screen__switch:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Sliding thumb inside the switch. */
+.reminder-screen__switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.reminder-screen__switch--on .reminder-screen__switch-thumb {
+  background: var(--color-surface);
+  transform: translateX(1.125rem);
+}
+
+/* A labelled field (time or days) with a header row above the control. */
+.reminder-screen__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.reminder-screen__field-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.reminder-screen__field-label {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.reminder-screen__field-value {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Native HTML time input, styled to fit the calm palette. */
+.reminder-screen__time-input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+  /* Ensure the input respects the container width. */
+  box-sizing: border-box;
+}
+
+.reminder-screen__time-input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-color: var(--color-accent);
+}
+
+/* Weekday toggle button row: 7 equal-width buttons side by side. */
+.reminder-screen__days {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* Individual day toggle button. Uses aria-pressed for state. */
+.reminder-screen__day-btn {
+  flex: 1 1 0;
+  min-height: var(--tap-target);
+  padding: var(--space-2) 0;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease,
+    border-color 0.14s ease;
+  text-align: center;
+}
+
+.reminder-screen__day-btn:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.reminder-screen__day-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Active (selected) day: sage fill matching the app's accent. */
+.reminder-screen__day-btn--active {
+  color: var(--color-surface);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.reminder-screen__day-btn--active:hover {
+  background: var(--color-accent-strong);
+  border-color: var(--color-accent-strong);
+  color: var(--color-surface);
+}
+
+/* Calm explanatory copy: muted, small, non-pressuring. */
+.reminder-screen__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+/* Save / turn-off button: reuses .button--primary (full-width, sage fill). */
+.reminder-screen__save {
+  margin-top: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
    Overview sound summary row - compact inline row between two divider lines
    showing the current sound settings with an Edit button to jump straight to
    the MoreSheet sound sub-view. Shares the basics-toggle row language.
