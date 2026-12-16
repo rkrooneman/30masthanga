@@ -131,6 +131,16 @@ interface PoseMapProps {
    * the three gated steer controls. Never called when unlocked is true.
    */
   onRequestUnlock: () => void;
+  /**
+   * Open the Sound settings view in the More sheet. Called from the compact
+   * sound summary row so the user can edit sound without going back to Home.
+   */
+  onOpenSoundSettings: () => void;
+  /**
+   * Compact, human-readable sound summary (e.g. "Voice - Breath cues - Rain"
+   * or "Silent"). Computed by the shell from current prefs.
+   */
+  soundSummary: string;
 }
 
 /** A pose paired with its absolute index in the full catalog. */
@@ -191,6 +201,8 @@ function PoseMap({
   counterPoseLocked = false,
   unlocked,
   onRequestUnlock,
+  onOpenSoundSettings,
+  soundSummary,
 }: PoseMapProps) {
   // The grand total comes from the DERIVED practice (selected poses only), so it
   // is honest even past 30:00 - no cap, no warning.
@@ -321,7 +333,25 @@ function PoseMap({
         </p>
       </div>
 
-      {/* Divides the settings toggles from the practice content below. */}
+      {/* Compact sound summary: shows current sound settings at a glance before
+          the user starts the guided practice. The Edit button opens sound
+          settings in the More sheet without leaving the Overview.
+          Sits between two matching divider lines so the row feels centred. */}
+      <hr className="overview__divider" />
+
+      <div className="overview__sound-summary">
+        <span className="overview__sound-label">Sound</span>
+        <span className="overview__sound-value">{soundSummary}</span>
+        <button
+          type="button"
+          className="button button--ghost overview__sound-edit"
+          onClick={onOpenSoundSettings}
+        >
+          Edit
+        </button>
+      </div>
+
+      {/* Divides the sound summary from the practice content below. */}
       <hr className="overview__divider" />
 
       <div

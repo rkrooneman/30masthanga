@@ -73,6 +73,10 @@ import { loadEntitlement, saveEntitlement } from './lib/entitlement';
 import { isBillingAvailable, restoreEntitlement } from './lib/billing';
 import HomeScreen from './screens/HomeScreen';
 import MusicPanel from './components/MusicPanel';
+import MoreSheet, { type MoreSheetSection } from './components/MoreSheet';
+import { loadPoseCue, loadBreathCuesOn } from './lib/preferences';
+import { getAmbient } from './lib/ambientPref';
+import { soundSummaryText } from './lib/soundSummary';
 
 // OverviewScreen is heavy: it pulls in PoseMap -> PoseGraphic -> the pose-icon
 // registry (59 icon SVGs) and FlowStrip -> flowIcons (more icon SVGs), roughly
@@ -144,11 +148,29 @@ function initialEntitlement(): boolean {
 function App() {
   // Apply the user's appearance preference (light/dark/system) to <html
   // data-theme>. The hook also handles persistence. setTheme is passed to
-  // HomeScreen so the About dialog can surface the control.
+  // MoreSheet so the appearance control can surface the control.
   const [theme, setTheme] = useTheme();
   // Keep TypeScript happy: theme is consumed via the data-theme attribute set
   // by the hook's effect; we do not render it directly here.
   void theme;
+
+  // MoreSheet visibility and which section to open to.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [moreSection, setMoreSection] = useState<MoreSheetSection>('menu');
+
+  const handleOpenMore = (section: MoreSheetSection = 'menu') => {
+    setMoreSection(section);
+    setMoreOpen(true);
+  };
+
+  // Compact sound summary for the Overview row. Reading prefs directly (not via
+  // local state) is intentional: App re-renders when moreOpen flips, so the
+  // summary is always fresh when the sheet closes. No subscription needed.
+  const soundSummary = soundSummaryText(
+    loadPoseCue(),
+    loadBreathCuesOn(),
+    getAmbient(),
+  );
 
   const [screen, setScreen] = useState<Screen>('home');
   // The practice is a user-editable SELECTION over the full catalog: a Set of
@@ -576,9 +598,7 @@ function App() {
             savasanaMinutes={savasanaMinutes}
             onSavasanaMinutesChange={handleSavasanaMinutesChange}
             onGenerate={handleGenerate}
-            onOpenCatalog={handleOpenCatalog}
-            theme={theme}
-            onThemeChange={setTheme}
+            onOpenMore={handleOpenMore}
           />
         )}
 
@@ -632,6 +652,8 @@ function App() {
               unlocked={unlocked}
               onUnlock={handleUnlock}
               billingAvailable={billingAvailable}
+              onOpenSoundSettings={() => handleOpenMore('sound')}
+              soundSummary={soundSummary}
             />
           </Suspense>
         )}
@@ -667,6 +689,18 @@ function App() {
           </Suspense>
         )}
       </div>
+      {/* MoreSheet is rendered at the shell level so it can be opened from both
+          Home (via the More button) and Overview (via Sound summary Edit). It
+          sits outside the app__container so its backdrop covers the full viewport.
+          It is a no-op (renders null) when closed. */}
+      <MoreSheet
+        open={moreOpen}
+        section={moreSection}
+        onClose={() => setMoreOpen(false)}
+        onOpenCatalog={handleOpenCatalog}
+        theme={theme}
+        onThemeChange={setTheme}
+      />
       <Analytics />
       <SpeedInsights />
     </main>

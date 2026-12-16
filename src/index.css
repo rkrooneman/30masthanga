@@ -872,6 +872,262 @@ body {
 }
 
 /* --------------------------------------------------------------------------
+   More button on Home - a calm ghost action below the primary Generate button.
+   Less prominent than Generate; shows as a text link-style button, centred.
+   -------------------------------------------------------------------------- */
+.home__more-button {
+  align-self: center;
+  margin-top: calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-5);
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+  letter-spacing: 0.01em;
+}
+
+.home__more-button:hover {
+  color: var(--color-text);
+}
+
+/* --------------------------------------------------------------------------
+   MoreSheet - the secondary "More" sheet, reusing the About dialog shell.
+   A multi-section sheet with an internal navigation between top-level menu,
+   Sound settings sub-view, and About sub-view. Same backdrop + card as About.
+   -------------------------------------------------------------------------- */
+
+/* Extend the about card to allow taller content (the sound sliders need room). */
+.more-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+}
+
+/* Fixed header row: title centred, back (left) and close (right) flanking. */
+.more-sheet__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.75rem var(--space-4) 0;
+  flex-shrink: 0;
+}
+
+.more-sheet__title {
+  flex: 1;
+  font-size: var(--text-title);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--color-text);
+  /* When only the close button is visible (no back), push title left of it. */
+  padding-left: 0;
+}
+
+/* Back button: left-align the arrow within its tap-target so the glyph sits
+   flush with the header's left edge rather than visually centred inside the
+   wide 44px circle. The hit area stays full-size for accessibility. */
+.more-sheet__back {
+  justify-content: flex-start;
+  margin-left: -0.375rem; /* optical pull so the arrow aligns with header padding */
+}
+
+/* Back arrow icon inside the back button. */
+.more-sheet__back-icon {
+  display: block;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Position the close button to the far right; shell comes from .about__close. */
+.more-sheet__close {
+  position: static; /* override .about__close absolute positioning */
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Scrollable body */
+.more-sheet__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* Each named section in the top-level menu. */
+.more-sheet__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.more-sheet__section-title {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* List of rows within a section - no bullets, no padding. */
+.more-sheet__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.more-sheet__list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+/* A single tappable row in the list: label (left), value + chevron (right).
+   Works as both a <button> and an <a> element (text-decoration: none so links
+   don't show an underline in the row context). */
+.more-sheet__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: var(--space-3) var(--space-4);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  color: var(--color-text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.more-sheet__row:hover {
+  background: var(--color-accent-soft);
+}
+
+.more-sheet__row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* Disabled row: not interactive, muted appearance. */
+.more-sheet__row--disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.more-sheet__row--disabled:hover {
+  background: none;
+}
+
+.more-sheet__row-label {
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+/* The trailing value text (e.g. current sound summary). */
+.more-sheet__row-value {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 50%;
+}
+
+/* Small muted note (e.g. "Available in the Android app"). */
+.more-sheet__row-note {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* Right-pointing chevron at the end of a tappable row. */
+.more-sheet__row-chevron {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-muted);
+}
+
+/* Sound settings sub-view: the three sliders stacked with the .field language. */
+.more-sheet__sound-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Wrapper for the appearance segmented control - gives it breathing room. */
+.more-sheet__appearance-wrap {
+  padding: var(--space-3) var(--space-1);
+}
+
+/* About sub-view: stacked paragraphs with the .about__text language. */
+.more-sheet__about-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* --------------------------------------------------------------------------
+   Overview sound summary row - compact inline row between two divider lines
+   showing the current sound settings with an Edit button to jump straight to
+   the MoreSheet sound sub-view. Shares the basics-toggle row language.
+   The row sits between an <hr> above and an <hr> below (both .overview__divider).
+   Minimal vertical padding matches the surrounding Overview text rhythm; the
+   divider margins supply enough breathing room on their own.
+   -------------------------------------------------------------------------- */
+.overview__sound-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.overview__sound-label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text);
+  flex-shrink: 0;
+}
+
+.overview__sound-value {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Edit button: a compact ghost button, right-aligned, that opens sound settings.
+   Override .button--ghost's align-self: flex-start so the button stays on the
+   row's vertical center (the flex container's align-items: center). */
+.overview__sound-edit {
+  align-self: center;
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-3);
+  margin-left: auto;
+  margin-right: 0;
+  /* Match the row's line-height so the button cap-height sits flush with the
+     label and value text rather than adding extra optical height. */
+  line-height: 1.4;
+  font-size: var(--text-sm);
+  color: var(--color-accent-text);
+}
+
+.overview__sound-edit:hover {
+  color: var(--color-accent-text);
+}
+
+/* --------------------------------------------------------------------------
    Field + range slider
    -------------------------------------------------------------------------- */
 .field {

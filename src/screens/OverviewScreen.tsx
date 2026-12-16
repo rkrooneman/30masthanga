@@ -63,6 +63,8 @@ function OverviewScreen({
   unlocked,
   onUnlock,
   billingAvailable,
+  onOpenSoundSettings,
+  soundSummary,
 }: OverviewScreenProps) {
   // The detail carousel now pages the FULL catalog (every pose, selected or
   // not), so tapping ANY map card — including a dimmed, unselected one — opens
@@ -136,6 +138,8 @@ function OverviewScreen({
         counterPoseLocked={counterPoseLocked}
         unlocked={unlocked}
         onRequestUnlock={() => setUnlockOpen(true)}
+        onOpenSoundSettings={onOpenSoundSettings}
+        soundSummary={soundSummary}
       />
       {/*
         The single, shared unlock sheet. It is a no-op (renders null) until a

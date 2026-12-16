@@ -8,7 +8,6 @@
  */
 
 import type { GeneratedPractice } from '../lib/generatePractice';
-import type { ThemePreference } from '../lib/useTheme';
 
 /** The screens the app can show. Default screen is 'home'. */
 export type Screen = 'home' | 'catalog' | 'overview' | 'guided';
@@ -29,12 +28,8 @@ export interface HomeScreenProps {
   onSavasanaMinutesChange: (minutes: number) => void;
   /** Generate a real (randomised) practice at the given pace and advance. */
   onGenerate: (breathSeconds: number) => void;
-  /** Open the free read-only pose catalog. */
-  onOpenCatalog: () => void;
-  /** Current appearance preference (light/dark/system). Surfaced in About. */
-  theme: ThemePreference;
-  /** Update the appearance preference. Persisted by the useTheme hook. */
-  onThemeChange: (next: ThemePreference) => void;
+  /** Open the More sheet. Optionally jump straight to the sound sub-view. */
+  onOpenMore: (section?: 'sound') => void;
 }
 
 /** Props for the Overview screen (a user-editable selection over the catalog). */
@@ -134,6 +129,19 @@ export interface OverviewScreenProps {
    * instead of a dead Unlock button. It does NOT gate the locks themselves.
    */
   billingAvailable: boolean | null;
+  /**
+   * Open the sound settings view in the More sheet. Called from the compact
+   * sound summary on the Overview so the user can jump straight to sound
+   * settings without going Home first.
+   */
+  onOpenSoundSettings: () => void;
+  /**
+   * Compact, human-readable sound summary for the Overview row
+   * (e.g. "Voice - Breath cues - Rain" or "Silent"). Computed by the shell
+   * from the current prefs and re-computed whenever the More sheet closes,
+   * so it stays fresh without a separate subscription.
+   */
+  soundSummary: string;
 }
 
 /** Props for the Guided screen (Slice 5b — the interactive player). */
