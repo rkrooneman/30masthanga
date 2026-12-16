@@ -375,6 +375,28 @@ function MoreSheet({
                   <li>
                     <a
                       className="more-sheet__row"
+                      href="https://ashtanga30.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span className="more-sheet__row-label">Website</span>
+                      <svg
+                        className="more-sheet__row-chevron"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      className="more-sheet__row"
                       href="https://ashtanga30.com/privacy"
                       target="_blank"
                       rel="noopener noreferrer"
@@ -453,9 +475,6 @@ function MoreSheet({
                   <span>Off</span>
                   <span>On</span>
                 </div>
-                <p className="basics-toggle__hint">
-                  Soft inhale and exhale tones to pace your breath.
-                </p>
               </div>
 
               <div className="field home__ambient">
