@@ -55,6 +55,7 @@ export const ROOT_SCREEN: Screen = 'home';
 const FORWARD_OF: Readonly<Record<Screen, Screen | null>> = {
   home: 'overview',
   catalog: null,
+  mantras: null,
   overview: 'guided',
   guided: null,
 };
@@ -66,6 +67,7 @@ const FORWARD_OF: Readonly<Record<Screen, Screen | null>> = {
 const BACK_OF: Readonly<Record<Screen, Screen | null>> = {
   home: null,
   catalog: 'home',
+  mantras: 'home',
   overview: 'home',
   guided: 'overview',
 };

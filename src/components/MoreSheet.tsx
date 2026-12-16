@@ -4,7 +4,7 @@
  * Contains sections that belong in a calm secondary place rather than on the
  * primary Home screen:
  *   - Settings (Sound controls, Practice reminder placeholder)
- *   - Practice references (Pose Catalog link)
+ *   - Practice references (Pose Catalog link, Mantras link)
  *   - Appearance (Light / Dark / System)
  *   - About ashtanga30
  *
@@ -16,6 +16,9 @@
  * so this is the single place sound controls live. The ambient slider MUST call
  * setAmbient() synchronously inside its onChange to keep the audio gesture chain
  * unbroken (browsers block audio started outside a user gesture).
+ *
+ * Mantras are reference content and live on their own dedicated screen. Tapping
+ * the Mantras row closes this sheet and navigates there via onOpenMantras.
  */
 
 import { useEffect, useState } from 'react';
@@ -56,6 +59,8 @@ interface MoreSheetProps {
   onClose: () => void;
   /** Open the pose catalog screen (navigates away). */
   onOpenCatalog: () => void;
+  /** Open the mantras screen (closes sheet and navigates away). */
+  onOpenMantras: () => void;
   /** Current appearance preference (light/dark/system). */
   theme: ThemePreference;
   /** Update the appearance preference. Persisted by the useTheme hook. */
@@ -81,6 +86,7 @@ function MoreSheet({
   section: initialSection = 'menu',
   onClose,
   onOpenCatalog,
+  onOpenMantras,
   theme,
   onThemeChange,
 }: MoreSheetProps) {
@@ -258,6 +264,30 @@ function MoreSheet({
                       }}
                     >
                       <span className="more-sheet__row-label">Pose catalog</span>
+                      <svg
+                        className="more-sheet__row-chevron"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      className="more-sheet__row"
+                      onClick={() => {
+                        onClose();
+                        onOpenMantras();
+                      }}
+                    >
+                      <span className="more-sheet__row-label">Mantras</span>
                       <svg
                         className="more-sheet__row-chevron"
                         viewBox="0 0 24 24"
