@@ -124,6 +124,7 @@ import type { Pose } from '../types/pose';
 import type { GuidedPhase, GuidedStep } from '../lib/guidedPlan';
 import { buildGuidedPlan } from '../lib/guidedPlan';
 import { displaySection } from '../lib/timing';
+import { sectionLabelForPose } from '../lib/poseContext';
 import BreathingCircle from '../components/BreathingCircle';
 import NamasteMark from '../components/NamasteMark';
 import PoseGraphic from '../components/PoseGraphic';
@@ -1410,6 +1411,15 @@ function GuidedScreen({
   // Phase word over the circle (breath only).
   const phaseWord = phase === 'inhale' ? 'Inhale' : 'Exhale';
 
+  // Current section label for the progress header ("Sun Salutations", "Standing",
+  // "Seated", "Closing", "Rest"). Derived from the shown pose (breath or
+  // transition) or, during the opening countdown, from the first step's pose so
+  // the label is never empty while the practice is loading.
+  const firstStepPose =
+    steps[0]?.kind === 'breath' ? steps[0].pose : undefined;
+  const sectionPose = shownPose ?? firstStepPose;
+  const currentSectionLabel = sectionPose ? sectionLabelForPose(sectionPose) : '';
+
   // Circle centre content: phase word while breathing, countdown while
   // transitioning, "Paused" overlay handled separately below.
   const circleCenter = isBreath ? (
@@ -1431,6 +1441,12 @@ function GuidedScreen({
           Exit
         </button>
         <span className="guided-player__progress" aria-live="polite">
+          {currentSectionLabel && (
+            <>
+              <span className="guided-player__section">{currentSectionLabel}</span>
+              {' \u00b7 '}
+            </>
+          )}
           Pose {currentPoseOrdinal} of {totalPoses}
         </span>
       </header>
