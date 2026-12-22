@@ -464,6 +464,30 @@ function MoreSheet({
                       </svg>
                     </a>
                   </li>
+                  <li>
+                    <a
+                      className="more-sheet__row"
+                      href="https://play.google.com/store/apps/details?id=com.ashtanga30.twa"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span className="more-sheet__row-label">
+                        Rate Ashtanga30
+                      </span>
+                      <svg
+                        className="more-sheet__row-chevron"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polyline points="9 18 15 12 9 6" />
+                      </svg>
+                    </a>
+                  </li>
                 </ul>
               </section>
             </>
