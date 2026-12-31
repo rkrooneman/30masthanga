@@ -438,9 +438,11 @@
 
       .trust-shell {
         border: 1px solid var(--border);
-        border-radius: 1.25rem;
-        padding: 1.25rem;
-        background: #fffdf9;
+        border-radius: 1.5rem;
+        padding: 1.35rem;
+        background:
+          radial-gradient(circle at 92% 12%, rgba(138, 154, 123, 0.12), transparent 28%),
+          #fffdf9;
         box-shadow: 0 18px 48px rgba(47, 51, 48, 0.05);
       }
 
@@ -523,50 +525,41 @@
       .trust-signals {
         display: grid;
         grid-template-columns: 1fr;
-        gap: 0.65rem;
-        margin: 1rem 0 0;
+        gap: 1rem 1.35rem;
+        margin: 1.35rem 0 0;
         padding: 0;
         list-style: none;
       }
 
       .trust-signals li {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 0.75rem;
-        align-items: start;
-        border: 1px solid var(--border);
-        border-radius: 0.8rem;
-        padding: 0.75rem 0.8rem;
+        position: relative;
+        padding: 0.1rem 0 0 1.2rem;
         color: var(--text-muted);
-        font-size: 0.82rem;
-        line-height: 1.45;
+        font-size: 0.95rem;
+        line-height: 1.65;
+      }
+
+      .trust-signals li::before {
+        content: "";
+        position: absolute;
+        top: 0.62rem;
+        left: 0;
+        width: 0.45rem;
+        height: 0.45rem;
+        border: 1.5px solid var(--accent);
+        border-radius: 999px;
         background: var(--surface);
       }
 
-      .signal-icon {
-        display: block;
-        width: 2rem;
-        height: 2rem;
-        border: 1px solid var(--accent-soft);
-        border-radius: 50%;
-        background: #fffdf9;
-        color: var(--accent-text);
-        padding: 0.32rem;
-        stroke: currentColor;
-        stroke-width: 1.9;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-
       .signal-text {
-        min-width: 0;
+        display: block;
       }
 
       .trust-signals strong {
         display: block;
-        margin-bottom: 0.1rem;
+        margin-bottom: 0.2rem;
         color: var(--text);
-        font-size: 0.82rem;
+        font-size: 1rem;
         font-weight: 600;
       }
 
@@ -578,11 +571,11 @@
 
       @media (min-width: 760px) {
         .trust-shell {
-          padding: 1.5rem;
+          padding: 1.8rem;
         }
 
         .trust-signals {
-          grid-template-columns: repeat(5, 1fr);
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         .unlock-card {
@@ -612,6 +605,22 @@
       /* ========================================
          2a. FIRST PRACTICE
       ======================================== */
+      .first-practice {
+        background:
+          radial-gradient(circle at 14% 18%, rgba(138, 154, 123, 0.1), transparent 30%),
+          linear-gradient(180deg, var(--bg) 0%, #fffdf9 100%);
+      }
+
+      .practice-showcase {
+        display: grid;
+        gap: 2.25rem;
+        align-items: center;
+      }
+
+      .practice-copy {
+        max-width: 62ch;
+      }
+
       .practice-flow {
         display: grid;
         gap: 0.75rem;
@@ -673,6 +682,116 @@
         text-decoration: underline;
         text-decoration-thickness: 1px;
         text-underline-offset: 2px;
+      }
+
+      .practice-preview {
+        position: relative;
+        min-height: 430px;
+        border: 1px solid var(--border);
+        border-radius: 1.75rem;
+        padding: 2rem 1.2rem 1.25rem;
+        background:
+          radial-gradient(circle at 24% 20%, rgba(223, 228, 215, 0.9), transparent 34%),
+          linear-gradient(145deg, #fffdf9 0%, var(--surface) 100%);
+        overflow: hidden;
+        box-shadow: 0 22px 54px rgba(47, 51, 48, 0.08);
+      }
+
+      .practice-preview::before,
+      .practice-preview::after {
+        content: "";
+        position: absolute;
+        border: 1px solid rgba(138, 154, 123, 0.24);
+        border-radius: 999px;
+        pointer-events: none;
+      }
+
+      .practice-preview::before {
+        width: 16rem;
+        height: 16rem;
+        right: -5rem;
+        top: -4rem;
+      }
+
+      .practice-preview::after {
+        width: 8rem;
+        height: 8rem;
+        left: -3rem;
+        bottom: 5rem;
+      }
+
+      .phone-stack {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 360px;
+      }
+
+      .phone-card {
+        position: relative;
+        z-index: 1;
+        border: 1px solid rgba(228, 225, 216, 0.95);
+        border-radius: 1.45rem;
+        background: var(--surface);
+        overflow: hidden;
+        box-shadow: 0 16px 44px rgba(47, 51, 48, 0.14);
+      }
+
+      .phone-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+      }
+
+      .phone-card-main {
+        width: min(58vw, 230px);
+        height: 350px;
+      }
+
+      .phone-card-secondary {
+        position: absolute;
+        z-index: 0;
+        width: min(42vw, 155px);
+        height: 282px;
+        right: 0.1rem;
+        bottom: 1.2rem;
+        transform: rotate(5deg);
+        opacity: 0.9;
+      }
+
+      .preview-note {
+        position: relative;
+        z-index: 2;
+        max-width: 24rem;
+        margin: 0.8rem auto 0;
+        padding: 0.95rem 1rem;
+        border: 1px solid rgba(228, 225, 216, 0.95);
+        border-radius: 1rem;
+        background: rgba(255, 253, 249, 0.86);
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.6;
+        backdrop-filter: blur(10px);
+      }
+
+      .preview-note strong {
+        display: block;
+        margin-bottom: 0.2rem;
+        color: var(--text);
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      @media (min-width: 760px) {
+        .practice-showcase {
+          grid-template-columns: minmax(0, 1fr) minmax(290px, 0.78fr);
+          gap: 2.75rem;
+        }
+
+        .phone-card-main {
+          width: 220px;
+        }
       }
 
       /* ========================================
@@ -1377,44 +1496,30 @@
             teacher-respecting, faithful to the method, and focused on helping you return
             to the mat without turning practice into another noisy app.
           </p>
-          <ul class="trust-signals" aria-label="Privacy and trust signals">
+          <ul class="trust-signals" aria-label="What makes the practice companion quiet">
             <li>
-              <svg class="signal-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <circle cx="12" cy="8" r="3" fill="none" />
-                <path d="M6.5 19c1.1-3 3-4.5 5.5-4.5s4.4 1.5 5.5 4.5" fill="none" />
-                <path d="M19 5 5 19" fill="none" />
-              </svg>
-              <span class="signal-text"><strong>No account</strong> Practise without signing in.</span>
+              <span class="signal-text">
+                <strong>No account to manage.</strong>
+                Open the app and practise. Your settings and weekly record stay on your device.
+              </span>
             </li>
             <li>
-              <svg class="signal-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M4 12s3-4.5 8-4.5 8 4.5 8 4.5-3 4.5-8 4.5S4 12 4 12Z" fill="none" />
-                <path d="M8 16 16 8" fill="none" />
-              </svg>
-              <span class="signal-text"><strong>No tracking</strong> No analytics tied to your practice.</span>
+              <span class="signal-text">
+                <strong>No practice tracking in the cloud.</strong>
+                There is no analytics profile built around when, where, or how you practise.
+              </span>
             </li>
             <li>
-              <svg class="signal-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <rect x="5" y="7" width="14" height="9" rx="2" fill="none" />
-                <path d="M8.5 16 6.5 19M15.5 16l2 3M8.5 11.5h7" fill="none" />
-              </svg>
-              <span class="signal-text"><strong>No ads</strong> Nothing competing for attention.</span>
+              <span class="signal-text">
+                <strong>Nothing fighting for attention.</strong>
+                No ads, feed, badges, or streak pressure while you are on the mat.
+              </span>
             </li>
             <li>
-              <svg class="signal-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M4.5 9.5a11 11 0 0 1 15 0" fill="none" />
-                <path d="M7.5 12.5a6.5 6.5 0 0 1 9 0" fill="none" />
-                <path d="M10.5 15.5a2.5 2.5 0 0 1 3 0" fill="none" />
-                <path d="M5 19 19 5" fill="none" />
-              </svg>
-              <span class="signal-text"><strong>Offline ready</strong> Works after first load.</span>
-            </li>
-            <li>
-              <svg class="signal-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <rect x="8" y="4" width="8" height="16" rx="2" fill="none" />
-                <path d="M11 17h2" fill="none" />
-              </svg>
-              <span class="signal-text"><strong>On device</strong> State and settings stay local.</span>
+              <span class="signal-text">
+                <strong>Ready when your mat is.</strong>
+                After the first load, the guided practice and audio are available offline.
+              </span>
             </li>
           </ul>
         </div>
@@ -1467,43 +1572,61 @@
     ============================================= -->
     <section class="first-practice" id="first-practice">
       <div class="container">
-        <h2>What your first practice feels like</h2>
-        <ol class="practice-flow">
-          <li>
-            <div>
-              <strong>Open and begin.</strong>
-              <span>Tap <a class="text-link" href="/app">Try it in your browser</a> or install from Google Play. No sign-in, setup, or account.</span>
+        <div class="practice-showcase">
+          <div class="practice-copy">
+            <h2>What your first practice feels like</h2>
+            <ol class="practice-flow">
+              <li>
+                <div>
+                  <strong>Open and begin.</strong>
+                  <span>Tap <a class="text-link" href="/app">Try it in your browser</a> or install from Google Play. No sign-in, setup, or account.</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Settle into the breath.</strong>
+                  <span>A soft breathing circle and voice cues lead the Sun Salutations hands-free.</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Move through a faithful sequence.</strong>
+                  <span>The app selects from the <a class="text-link" href="/poses">Primary Series pose catalog</a> while keeping the traditional order intact.</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Finish cleanly.</strong>
+                  <span>Every session closes with the fixed finishing frame and Savasana, so a short practice still feels complete.</span>
+                </div>
+              </li>
+              <li>
+                <div>
+                  <strong>Return tomorrow.</strong>
+                  <span>Keep the free guided practice, or use the optional unlock to choose <a class="text-link" href="/ashtanga-foundation-poses">Foundation poses</a>, Full series, or your own selection.</span>
+                </div>
+              </li>
+            </ol>
+            <p class="section-note">
+              New to the rhythm? Read the short guide to a
+              <a class="text-link" href="/30-minute-ashtanga-yoga-practice">30-minute Ashtanga yoga practice</a>.
+            </p>
+          </div>
+          <aside class="practice-preview" aria-label="App screen preview">
+            <div class="phone-stack">
+              <figure class="phone-card phone-card-main">
+                <img src="/screenshot_8.png" alt="Guided practice screen with breathing circle" loading="lazy" />
+              </figure>
+              <figure class="phone-card phone-card-secondary" aria-hidden="true">
+                <img src="/screenshot_3.png" alt="" loading="lazy" />
+              </figure>
             </div>
-          </li>
-          <li>
-            <div>
-              <strong>Settle into the breath.</strong>
-              <span>A soft breathing circle and voice cues lead the Sun Salutations hands-free.</span>
-            </div>
-          </li>
-          <li>
-            <div>
-              <strong>Move through a faithful sequence.</strong>
-              <span>The app selects from the <a class="text-link" href="/poses">Primary Series pose catalog</a> while keeping the traditional order intact.</span>
-            </div>
-          </li>
-          <li>
-            <div>
-              <strong>Finish cleanly.</strong>
-              <span>Every session closes with the fixed finishing frame and Savasana, so a short practice still feels complete.</span>
-            </div>
-          </li>
-          <li>
-            <div>
-              <strong>Return tomorrow.</strong>
-              <span>Keep the free guided practice, or use the optional unlock to choose <a class="text-link" href="/ashtanga-foundation-poses">Foundation poses</a>, Full series, or your own selection.</span>
-            </div>
-          </li>
-        </ol>
-        <p class="section-note">
-          New to the rhythm? Read the short guide to a
-          <a class="text-link" href="/30-minute-ashtanga-yoga-practice">30-minute Ashtanga yoga practice</a>.
-        </p>
+            <p class="preview-note">
+              <strong>Built from the actual app.</strong>
+              The landing page uses the same quiet screens, hand-drawn pose art, and breath-led practice you see on the mat.
+            </p>
+          </aside>
+        </div>
       </div>
     </section>
 
